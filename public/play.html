@@ -1,0 +1,41 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vie en Sourires — Joueur</title><link rel="stylesheet" href="/style.css">
+<style>main{max-width:560px;margin:auto;padding:1rem}.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}.sel{outline:2px solid #e8c877}</style></head>
+<body><main><h1>Vie en <span class="gold">Sourires</span></h1>
+<section id="join" class="panel"><h2>Rejoindre la partie</h2>
+<label>Code affiché sur la TV<input id="code" inputmode="numeric" maxlength="4"></label>
+<label>Ton prénom<input id="name" maxlength="20" placeholder="Ex. Sabrina"></label>
+<p><button class="primary" id="go">Rejoindre</button></p><p id="err" class="muted"></p></section>
+<section id="game" hidden><div class="panel"><div id="who"></div><div id="status" class="muted"></div><div id="log" class="muted"></div></div>
+<div class="actions"><button id="draw">Piocher</button><button class="primary" id="play">Poser la carte</button>
+<button id="discard">Défausser</button><button id="end">Fin du tour</button></div>
+<label id="targetWrap" hidden>Cible du malus<select id="target"></select></label>
+<h3>Ta main (privée)</h3><div class="hand" id="hand"></div></section></main>
+<script src="/socket.io/socket.io.js"></script><script>
+const socket=io();const $=id=>document.getElementById(id);let selected=null,myId=null,state=null;
+$('code').value=new URLSearchParams(location.search).get('code')||'';
+const saved=JSON.parse(localStorage.getItem('ves-session')||'null');
+if(saved&&saved.code===$('code').value){ socket.emit('player:rejoin',saved,res=>{ if(!res.error){myId=saved.playerId;$('join').hidden=true;$('game').hidden=false;} }); }
+$('go').onclick=()=>socket.emit('player:join',{code:$('code').value.trim(),name:$('name').value},res=>{
+ if(res.error){$('err').textContent=res.error;return;} myId=res.playerId;
+ localStorage.setItem('ves-session',JSON.stringify({code:res.code,playerId:res.playerId}));
+ $('join').hidden=true;$('game').hidden=false; });
+const act=(ev,data)=>socket.emit(ev,data||{},res=>{ if(res&&res.error)alert(res.error); selected=null; });
+$('draw').onclick=()=>act('game:draw');
+$('play').onclick=()=>selected?act('game:play',{uid:selected,targetId:$('target').value}):alert('Choisis une carte.');
+$('discard').onclick=()=>selected?act('game:discard',{uid:selected}):alert('Choisis une carte.');
+$('end').onclick=()=>act('game:endTurn');
+socket.on('state',s=>{ state=s; if(!s.you)return;
+ $('who').innerHTML='<strong>'+s.you.name+'</strong> · <span class="gold">☺ '+s.you.smiles+' sourires</span>';
+ const myTurn=s.turnPlayerId===myId;
+ $('status').textContent=s.phase==='lobby'?'En attente du démarrage sur la TV…':s.phase==='finished'?('Fin de partie — '+(s.winner?s.winner.name+' gagne !':'')):myTurn?'À toi de jouer : pioche, pose ou défausse, puis fin du tour.':'Tour de '+(s.players.find(p=>p.id===s.turnPlayerId)||{}).name;
+ $('log').innerHTML=s.log.map(l=>'<div>'+l+'</div>').join('');
+ $('draw').disabled=$('play').disabled=$('discard').disabled=$('end').disabled=!myTurn;
+ const sel=s.you.hand.find(c=>c.uid===selected);
+ $('targetWrap').hidden=!(sel&&sel.type==='malus');
+ $('target').innerHTML=s.players.filter(p=>p.id!==myId).map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
+ $('hand').innerHTML=s.you.hand.map(c=>'<div class="card '+(c.playable?'playable':'')+' '+(c.uid===selected?'sel':'')+'" data-uid="'+c.uid+'"><div class="t">'+c.title+'</div><div class="s">'+(c.smiles>0?'+':'')+c.smiles+' sourires</div><p>'+c.text+'</p><p class="muted">'+(c.playable?'Jouable':'Condition non remplie')+'</p></div>').join('');
+ document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{selected=el.dataset.uid;socket.emit('player:rejoin',{code:s.code,playerId:myId},()=>{});});
+});
+</script></body></html>

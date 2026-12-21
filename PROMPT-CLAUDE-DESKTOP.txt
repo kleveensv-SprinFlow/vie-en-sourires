@@ -1,0 +1,10 @@
+À coller dans Claude Desktop, après avoir ouvert / connecté le dossier « vie-en-sourires » dézippé :
+
+Lis d'abord CLAUDE.md et README.md en entier. C'est le prototype local de Vie en Sourires : TV = table centrale avec QR code, chaque joueur joue depuis son smartphone avec sa main privée, direction sobre premium bleu nuit / or fin / turquoise. Ne copie jamais les cartes, textes ni visuels de Smile Life.
+
+Première mission, dans cet ordre :
+1. Vérifie que le projet démarre chez moi : guide-moi pas à pas pour npm install puis npm start, et dis-moi exactement quelle adresse ouvrir sur l'Android TV (l'IP locale, pas localhost) et comment les téléphones rejoignent par QR code sur le même Wi-Fi.
+2. Si une erreur apparaît, corrige-la dans le code, relance npm test, et explique-moi en une phrase ce que tu as changé.
+3. Une fois la partie testée TV + 2 téléphones, propose-moi UNE seule amélioration suivante (la plus utile), avec son coût en temps, et attends mon OK avant de coder.
+
+Règles : code simple, pas de framework front, pas de base de données, français dans l'interface, ne jamais envoyer la main d'un joueur à la TV, valider chaque action côté serveur, npm test après chaque changement du moteur.

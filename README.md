@@ -1,0 +1,104 @@
+# Vie en Sourires — prototype local TV + téléphones
+
+Jeu de cartes de vie familial **original**, inspiré des mécaniques générales des jeux de parcours de vie (études, métier, rencontres, famille, maison…), sans copier les cartes, textes ni visuels de Smile Life ou d’un autre jeu.
+
+Direction : **sobre premium** — bleu nuit profond, doré fin, turquoise discret.
+La **TV affiche la table centrale** et un **QR code** ; chaque joueur rejoint depuis **son smartphone** (main privée sur le téléphone), sur le **même Wi-Fi**, sans compte et sans installation.
+
+## Ce qu’il faut
+
+- Un PC Windows (ou Mac/Linux) qui fera tourner le serveur, branché au même Wi-Fi que la TV et les téléphones.
+- **Node.js 18 ou plus** : https://nodejs.org (version LTS).
+- Une Android TV (ou n’importe quel écran) avec un navigateur.
+- Les smartphones des joueurs.
+
+## Installation (une seule fois)
+
+Ouvre un terminal dans le dossier du projet (dans l’Explorateur Windows : clic droit dans le dossier → « Ouvrir dans le terminal »), puis :
+
+```powershell
+npm install
+```
+
+## Lancer une partie
+
+```powershell
+npm start
+```
+
+Le terminal affiche des adresses, par exemple :
+
+```text
+Sur ce PC        : http://localhost:3000/tv
+Sur le réseau    : http://192.168.1.42:3000/tv   <- ouvre cette adresse sur la TV
+```
+
+1. **Sur la TV** : ouvre le navigateur et va sur l’adresse « Sur le réseau » (avec l’IP de ton PC), par exemple `http://192.168.1.42:3000/tv`.
+2. Clique **« Créer la partie »** : la TV affiche un **QR code** et un **code à 4 chiffres**.
+3. **Chaque joueur** scanne le QR code avec son téléphone, entre son prénom, puis **Rejoindre**.
+4. Quand tout le monde est dans le salon (2 à 6 joueurs), clique **« Démarrer »** sur la TV.
+5. À son tour, chaque joueur joue depuis son téléphone : **Piocher → Poser ou Défausser → Fin du tour**. La TV montre la table, les plateaux et les sourires en direct.
+
+Pour arrêter le serveur : `Ctrl + C` dans le terminal.
+
+## Trouver l’IP locale du PC sous Windows
+
+Si l’adresse affichée ne marche pas, vérifie l’IP du PC : touche Windows → tape `cmd` → Entrée → tape :
+
+```powershell
+ipconfig
+```
+
+Cherche **« Adresse IPv4 »** sous ta carte Wi-Fi (souvent `192.168.1.x` ou `192.168.0.x`). L’adresse TV est alors `http://CETTE-IP:3000/tv`.
+
+> Important : ouvre la page TV avec **l’IP locale**, pas avec `localhost`. Le QR code est construit à partir de l’adresse utilisée pour ouvrir la page TV : si tu ouvres la TV via `localhost`, les téléphones ne pourront pas suivre le QR code.
+
+## Pare-feu Windows
+
+Au premier `npm start`, Windows peut demander d’autoriser Node.js sur le réseau : choisis **« Réseaux privés »** et **Autoriser**. Si tu as cliqué « Annuler » et que les téléphones n’arrivent pas à se connecter : Paramètres → Confidentialité et sécurité → Sécurité Windows → Pare-feu → « Autoriser une application » → coche **Node.js** pour les réseaux privés.
+
+## Android TV
+
+- Utilise le navigateur de la TV (ou installe un navigateur depuis le Play Store de la TV si aucun n’est présent).
+- Mets la page en plein écran si le navigateur le propose.
+- La télécommande ne sert qu’à créer/démarrer la partie : le jeu se joue sur les téléphones.
+
+## Dépannage
+
+| Problème | Solution |
+|---|---|
+| Le téléphone ne charge pas la page | Même Wi-Fi que le PC ? IP correcte ? Pare-feu Node autorisé (voir ci-dessus) ? |
+| « Code de partie introuvable » | Le serveur a été redémarré entre-temps (les parties vivent en mémoire). Recrée une partie sur la TV. |
+| Le QR code mène à `localhost` | Tu as ouvert la TV via `localhost`. Rouvre-la via l’IP locale du PC, puis recrée la partie. |
+| Un joueur a fermé son onglet | Il rouvre le lien du QR code : sa session est retrouvée automatiquement sur le même téléphone. |
+| Port 3000 déjà utilisé | Lance avec un autre port : PowerShell `$env:PORT=3001; npm start`, puis utilise `:3001` dans les adresses. |
+| La TV et le PC ne se voient pas | Évite le Wi-Fi « invité » et les répéteurs qui isolent les appareils ; branche le PC en Ethernet si possible. |
+
+## Règles du prototype
+
+- 2 à 6 joueurs, 5 cartes en main. À ton tour : pioche 1 carte, pose 1 carte (ou défausse), puis fin du tour (main ramenée à 5).
+- Chaînes de vie : **Études → Métier → Revenu**, **Rencontre → Union → Enfant**. Maison et voyage demandent un revenu. Animal, moments et coups de pouce sont libres.
+- Les **malus** se posent sur un adversaire (−1 sourire). La partie se termine quand la pioche est vide : le plus de sourires gagne.
+- Les mains sont privées : la TV ne les reçoit jamais.
+
+## Structure du projet
+
+```text
+src/server.js   Serveur Express + Socket.IO, QR code, salons de partie
+src/game.js     Moteur de jeu pur (règles, tours, scores) — testable
+src/cards.js    Cartes originales du jeu
+public/tv.html  Écran TV (table centrale + QR code)
+public/play.html Écran téléphone (main privée)
+public/style.css Direction sobre premium
+test/           Tests du moteur (npm test)
+CLAUDE.md       Brief pour Claude Desktop / Claude Code
+```
+
+## Commandes
+
+```powershell
+npm install   # installer les dépendances
+npm start     # lancer le serveur
+npm run dev   # lancer avec rechargement automatique
+npm test      # tester le moteur de jeu
+```

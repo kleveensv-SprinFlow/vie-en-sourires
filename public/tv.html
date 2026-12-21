@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vie en Sourires — TV</title><link rel="stylesheet" href="/style.css">
+<style>main{max-width:1400px;margin:auto;padding:2rem}h1{font-weight:400;font-size:3rem;margin:.2rem 0}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:1.2rem}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.player.turn{outline:2px solid #39d5c0}.board{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
+.chip{border:1px solid rgba(212,175,55,.4);border-radius:999px;padding:.15rem .6rem;font-size:.85rem}
+#qr{width:300px;height:300px;background:#fff;border-radius:16px;padding:8px}.big{font-size:2.2rem;letter-spacing:.2em}</style></head>
+<body><main>
+<p class="turq" style="letter-spacing:.3em">LE JEU DE CARTES DE LA VIE</p><h1>Vie en <span class="gold">Sourires</span></h1>
+<div id="setup" class="panel"><p>Crée la partie, puis chaque joueur scanne le QR code avec son smartphone (même Wi-Fi).</p>
+<button class="primary" id="create">Créer la partie</button> <span id="err" class="muted"></span></div>
+<div class="grid" style="margin-top:1rem"><section>
+<div class="panel"><div id="status">En attente de création…</div><div id="log" class="muted"></div></div>
+<div class="players" id="players" style="margin-top:1rem"></div></section>
+<aside class="panel" id="join" hidden><h2>Rejoindre la partie</h2><img id="qr" alt="QR code pour rejoindre">
+<p>Code de partie</p><div class="big gold" id="code">----</div><p class="muted" id="url"></p>
+<button class="primary" id="start">Démarrer (2 joueurs min.)</button></aside></div>
+</main><script src="/socket.io/socket.io.js"></script><script>
+const socket=io();let code=null;
+const $=id=>document.getElementById(id);
+$('create').onclick=()=>socket.emit('tv:create',{},res=>{ if(res.error){$('err').textContent=res.error;return;}
+ code=res.code;$('join').hidden=false;$('setup').hidden=true;$('code').textContent=code;$('url').textContent=res.playUrl;
+ if(res.qr)$('qr').src=res.qr; });
+$('start').onclick=()=>socket.emit('game:start',{},res=>{ if(res&&res.error)alert(res.error); });
+socket.on('state',s=>{
+ $('status').innerHTML = s.phase==='lobby' ? 'Salon — en attente des joueurs ('+s.players.length+'/6)'
+  : s.phase==='finished' ? '🏆 '+(s.winner?s.winner.name+' gagne avec '+s.winner.smiles+' sourires !':'Fin de partie')
+  : 'Pioche : '+s.deckCount+' cartes'+(s.discardTop?' · Défausse : '+s.discardTop.title:'');
+ $('log').innerHTML=s.log.map(l=>'<div>'+l+'</div>').join('');
+ $('players').innerHTML=s.players.map(p=>'<div class="panel player '+(p.id===s.turnPlayerId?'turn':'')+'"><h3>'+p.name+(p.connected?'':' (déconnecté)')+'</h3><div class="gold">☺ '+p.smiles+' sourires</div><div class="muted">'+p.handCount+' cartes en main</div><div class="board">'+p.board.map(c=>'<span class="chip">'+c.title+' +'+c.smiles+'</span>').join('')+'</div></div>').join('');
+});
+</script></body></html>
