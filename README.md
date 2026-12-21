@@ -1,9 +1,18 @@
-# Vie en Sourires — prototype local TV + téléphones
+# Vie en Sourires — premier jeu d’une plateforme de jeux locaux TV + téléphones
 
 Jeu de cartes de vie familial **original**, inspiré des mécaniques générales des jeux de parcours de vie (études, métier, rencontres, famille, maison…), sans copier les cartes, textes ni visuels de Smile Life ou d’un autre jeu.
 
 Direction : **sobre premium** — bleu nuit profond, doré fin, turquoise discret.
-La **TV affiche la table centrale** et un **QR code** ; chaque joueur rejoint depuis **son smartphone** (main privée sur le téléphone), sur le **même Wi-Fi**, sans compte et sans installation.
+La **TV affiche la table centrale** et un **QR code** ; chaque joueur rejoint depuis **son smartphone** (main privée sur le téléphone), sur le **même Wi-Fi**, sans compte et sans installation — **iPhone et Android**, juste en scannant le QR code. La partie se passe **100 % en local**, avec une faible latence.
+
+## La vision plateforme
+
+Vie en Sourires est le **premier jeu** d’une plateforme de jeux de soirée en local : catalogue de jeux sur la TV, joueurs qui rejoignent par QR code avec leur nom, leur couleur et leur avatar, animations et sound design premium, puis d’autres jeux (quiz, blind test, dessin, votes…) sur la même coquille. À terme, une application Android TV hébergera elle-même le serveur local, sans PC.
+
+- [PLATFORM.md](PLATFORM.md) — vision, architecture TV hôte / téléphone manette privée, profils, animations et sons, catalogue futur.
+- [ROADMAP.md](ROADMAP.md) — les phases : 1. Vie en Sourires jouable au salon, 2. profils / animations / sons, 3. catalogue multi-jeux, 4. app Android TV hôte, 5. packs et store.
+
+Le prototype actuel correspond à la phase 1 : un seul jeu, serveur lancé depuis un PC du salon.
 
 ## Ce qu’il faut
 
@@ -91,6 +100,8 @@ public/tv.html  Écran TV (table centrale + QR code)
 public/play.html Écran téléphone (main privée)
 public/style.css Direction sobre premium
 test/           Tests du moteur (npm test)
+PLATFORM.md     Vision et architecture de la plateforme de jeux locaux
+ROADMAP.md      Phases de développement, du prototype au catalogue
 CLAUDE.md       Brief pour Claude Desktop / Claude Code
 ```
 
