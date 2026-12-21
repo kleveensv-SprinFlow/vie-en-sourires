@@ -17,6 +17,8 @@ class Player(val id: String, val name: String) {
     val wounds = mutableListOf<Pair<CardType, Int>>()
     var streak = 0
     var freshWound = false
+    /** Vrai si un coup dur lui fait sauter son prochain tour. */
+    var skip = false
 }
 
 /** Salon commun à tous les jeux du catalogue : code, joueurs, états publics et privés. */
@@ -24,18 +26,21 @@ abstract class Room(val code: String) {
     var phase = "lobby"
     val players = mutableListOf<Player>()
 
+    /** Nombre de places à la table ; les couleurs se répètent au-delà de six. */
+    open val maxPlayers = 6
+
     protected val ok = mapOf<String, Any?>("ok" to true)
     protected fun error(message: String) = mapOf<String, Any?>("error" to message)
 
     fun addPlayer(name: String?, color: Int = -1, avatar: Int = 0): Pair<Player?, String?> {
         if (phase != "lobby") return null to "La partie a déjà commencé."
-        if (players.size >= 6) return null to "Partie complète (6 joueurs maximum)."
+        if (players.size >= maxPlayers) return null to "Partie complète ($maxPlayers joueurs maximum)."
         // Les pages insèrent le prénom en HTML : on retire les caractères de balisage.
         val clean = name.orEmpty().filterNot { it in "<>&\"'`" }.trim().take(20)
             .ifEmpty { "Joueur ${players.size + 1}" }
         val player = Player("p" + UUID.randomUUID().toString().take(8), clean)
         val wanted = if (color in 0..5) color else players.size % 6
-        player.color = if (players.none { it.color == wanted }) wanted else (0..5).first { c -> players.none { it.color == c } }
+        player.color = if (players.none { it.color == wanted }) wanted else (0..5).firstOrNull { c -> players.none { it.color == c } } ?: wanted
         player.avatar = avatar.coerceIn(0, 5)
         players.add(player)
         return player to null
@@ -68,12 +73,15 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
     private val moments = mutableListOf<String>()
     private var last: Map<String, Any?>? = null
     private var seq = 0
+    /** Dernière carte posée, envoyée ou défaussée : la TV la garde affichée. */
+    private var played: Map<String, Any?>? = null
 
     private fun event(kind: String, by: Player, card: Card? = null, target: Player? = null) {
         last = mapOf(
             "seq" to ++seq, "kind" to kind, "by" to by.name, "byId" to by.id, "card" to card?.toMap(),
             "target" to target?.name, "targetId" to target?.id,
         )
+        if (card != null) played = last
     }
 
     private fun note(text: String) { log.add(text) }
@@ -94,11 +102,11 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
         if (players.size < 2) return error("Il faut au moins 2 joueurs.")
         deck = buildDeck(mode, exts, random)
         discardPile.clear(); log.clear(); moments.clear()
-        drawn = false; acted = false; mustDiscard = 0; extraCreative = false; lastPosed = null; last = null
+        drawn = false; acted = false; mustDiscard = 0; extraCreative = false; lastPosed = null; last = null; played = null
         winner = null; phase = "playing"
         goal = if (mode == "coop") 22 * players.size else 0
         for (p in players) {
-            p.hand.clear(); p.board.clear(); p.wounds.clear(); p.smiles = 0; p.streak = 0; p.freshWound = false
+            p.hand.clear(); p.board.clear(); p.wounds.clear(); p.smiles = 0; p.streak = 0; p.freshWound = false; p.skip = false
             repeat(5) { p.hand.add(deck.removeAt(deck.lastIndex)) }
         }
         // Celui qui a le moins de sourires en main commence ; la TV tranche les égalités.
@@ -117,7 +125,8 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
 
     // ---- Conditions ----
 
-    private fun count(p: Player, tag: String) = p.board.count { it.def.has(tag) }
+    private fun count(p: Player, tag: String) =
+        p.board.sumOf { if (!it.def.has(tag)) 0 else if (tag == "enfant" && it.def.id == "enfant-jumeaux") 2 else 1 as Int }
     private fun any(p: Player, tag: String) = p.board.any { it.def.has(tag) }
 
     private fun studyLevel(p: Player) = when {
@@ -237,7 +246,6 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
     private fun bonus(p: Player, def: CardType): Int {
         var total = p.board.count { b -> b.def.effects.any { it.startsWith("mod:") && def.has(it.removePrefix("mod:")) } }
         for (e in def.effects) if (e.startsWith("if:") && meets(p, e.removePrefix("if:"), def)) total++
-        if (def.type == "enfant" && p.board.any { it.def.id == "fam-grands-parents" }) total++
         if (def.type == "revenu" && any(p, "entrepreneur") && random.nextBoolean()) total++
         return total
     }
@@ -279,6 +287,12 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
                 give(other, 1)
             }
             "swapVie" -> swap(p)
+        }
+        // « Promotion » : le métier rapporte 1 sourire de plus, qui part avec lui.
+        if (def.id == "revenu-promotion") p.board.firstOrNull { it.def.type == "metier" }?.let { it.earned++; p.smiles++ }
+        // Grands-parents : les enfants posés ensuite comptent aussi, 2 sourires de bonus au total.
+        if (def.type == "enfant") p.board.firstOrNull { it.def.id == "fam-grands-parents" }?.let {
+            if (it.earned - it.def.smiles < 2) { it.earned++; p.smiles++ }
         }
         // « Pioche 1 quand un enfant est posé. »
         if (def.type == "enfant" && any(p, "enseignant")) give(p, 1)
@@ -364,6 +378,7 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
         target.wounds.add(def to loss)
         target.streak++
         target.freshWound = true
+        lose(target, def)
         if ("randHand" in def.effects && target.hand.isNotEmpty()) {
             discardPile.add(target.hand.removeAt(random.nextInt(target.hand.size)))
         }
@@ -381,6 +396,22 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
         event("malus", by, card, target)
     }
 
+    /** Ce qu’un coup dur fait perdre en plus des sourires. Les cartes perdues vont à la défausse. */
+    private fun lose(target: Player, def: CardType) {
+        fun take(which: (Card) -> Boolean) {
+            val gone = target.board.lastOrNull(which) ?: return
+            remove(target) { it === gone }
+            note("${target.name} perd « ${gone.def.title} ».")
+        }
+        for (effect in def.effects) when (effect) {
+            "loseJob" -> take { it.def.type == "metier" }
+            "loseChild" -> take { it.def.has("enfant") }
+            "loseUnion" -> take { it.def.type == "union" }
+            "loseRevenue" -> take { c -> c.def.effects.any { it.length == 2 && it[0] == 'u' && it[1].isDigit() } }
+            "skip" -> target.skip = true
+        }
+    }
+
     private fun signed(n: Int) = (if (n > 0) "+$n" else "$n") + " sourire" + (if (n > 1 || n < -1) "s" else "")
 
     fun discard(playerId: String?, uid: String?): Map<String, Any?> {
@@ -394,8 +425,8 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
         p.hand.remove(card)
         discardPile.add(card)
         if (mustDiscard > 0) mustDiscard-- else if (!acted) acted = true
-        note("${p.name} défausse une carte.")
-        event("discard", p)
+        note("${p.name} défausse « ${card.def.title} ».")
+        event("discard", p, card)
         return ok
     }
 
@@ -406,13 +437,27 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
         if (p.hand.size > 5) return error("Défausse jusqu’à 5 cartes.")
         if (!p.freshWound) p.streak = 0
         p.freshWound = false
-        val next = (turnIndex + 1) % players.size
-        // Pioche vide : on finit le tour de table (sauf en partie courte).
-        if (deck.isEmpty() && (mode == "courte" || next == starter)) return end()
+        var next = turnIndex
+        while (true) {
+            next = (next + 1) % players.size
+            // Pioche vide : on finit le tour de table (sauf en partie courte).
+            if (deck.isEmpty() && (mode == "courte" || next == starter)) return end()
+            val following = players[next]
+            if (!following.skip) break
+            following.skip = false
+            following.freshWound = false
+            note("${following.name} passe son tour.")
+        }
         turnIndex = next
         drawn = false; acted = false; mustDiscard = 0; extraCreative = false
         current?.let { event("turn", it) }
         return ok
+    }
+
+    /** Après une pose ou une défausse : passe la main s’il ne reste rien à décider. */
+    fun finishIfDone(playerId: String?) {
+        val p = turnOf(playerId) ?: return
+        if (acted && !extraCreative && mustDiscard == 0 && p.hand.size <= 5) endTurn(p.id)
     }
 
     private fun finalBonus(p: Player) =
@@ -449,13 +494,13 @@ class Game(code: String, private val random: Random = Random.Default) : Room(cod
         "turnPlayerId" to if (phase == "playing") current?.id else null,
         "winner" to winner?.let { mapOf("id" to it.id, "name" to it.name, "smiles" to it.smiles) },
         "ranking" to if (phase == "finished") ranking().map { it.id } else null,
-        "moments" to moments.takeLast(5), "log" to log.takeLast(6), "last" to last,
+        "moments" to moments.takeLast(5), "log" to log.takeLast(6), "last" to last, "played" to played,
         "drawn" to drawn, "acted" to acted, "mustDiscard" to mustDiscard,
         "players" to players.map { p ->
             mapOf(
                 "id" to p.id, "name" to p.name, "smiles" to p.smiles, "connected" to p.connected,
                 "color" to p.color, "avatar" to p.avatar, "revenus" to revenues(p),
-                "handCount" to p.hand.size, "board" to p.board.map { it.toMap() },
+                "handCount" to p.hand.size, "skip" to p.skip, "board" to p.board.map { it.toMap() },
                 "malus" to p.wounds.map { it.first.title },
             )
         },

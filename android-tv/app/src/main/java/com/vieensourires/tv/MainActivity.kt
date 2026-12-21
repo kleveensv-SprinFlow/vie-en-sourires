@@ -40,7 +40,7 @@ class MainActivity : Activity() {
         web.loadUrl("http://$ip:${started.listeningPort}/home")
     }
 
-    // Retour à la télécommande : revient au catalogue, puis quitte.
+    // Retour à la télécommande : revient au store, puis quitte.
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         val url = web.url

@@ -22,7 +22,8 @@ class Card(val uid: String, val def: CardType) {
     fun toMap(): Map<String, Any?> = mapOf(
         "id" to def.id, "uid" to uid, "type" to def.type, "title" to def.title, "smiles" to def.smiles,
         "text" to def.text, "effect" to def.effect, "condition" to def.condition, "ext" to def.ext,
-        "earned" to earned, "used" to used,
+        "earned" to earned, "used" to used, "req" to def.req, "help" to explain(def),
+        "revenue" to (def.effects.firstOrNull { it.length == 2 && it[0] == 'u' && it[1].isDigit() }?.let { it[1] - '0' } ?: 0),
     )
 }
 
@@ -31,7 +32,8 @@ val EXTENSIONS = listOf("famille", "business", "aventure", "nature", "luxe", "ch
 /** Modes de jeu : classique, courte, douce (famille), grande (3 extensions), adulte (18+), coop. */
 val MODES = listOf("classique", "courte", "douce", "grande", "adulte", "coop")
 
-private val HARD_CARDS = setOf("transition-divorce", "biz-burnout", "sport-blessure", "chaos-vol-carte", "chaos-echange-vies")
+private val HARD_CARDS = setOf("transition-divorce", "biz-burnout", "sport-blessure", "chaos-vol-carte", "chaos-echange-vies",
+    "malus-poste", "malus-envol", "malus-dispute", "malus-facture", "malus-fatigue", "luxe-dette")
 
 fun cardsFor(mode: String, exts: Set<String>): List<CardType> {
     val active = when (mode) {

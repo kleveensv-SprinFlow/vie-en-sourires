@@ -1,0 +1,109 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Bluff</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tv.css"><link rel="stylesheet" href="/cards.css">
+<style>
+body{transition:background-color .35s}
+body.lit{background-image:none;color:#14102b}
+main{display:flex;flex-direction:column}
+h1{font-size:28px}
+#head{min-height:0}
+.who{font-size:21px;font-weight:800}
+.big{font-size:68px;font-weight:900;letter-spacing:-.05em;line-height:1.02;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.news{display:inline-block;margin-top:6px;background:#14102b;color:#fff;border-radius:18px;padding:12px 20px;font-size:21px;font-weight:700}
+#seats{display:flex;gap:12px;margin-top:auto}
+.seat{flex:1;min-width:0;background:#14102b;color:#fff;border-radius:24px;padding:14px;height:162px;text-align:center;transition:transform .3s}
+.seat .av{width:58px;height:58px;padding:9px;margin:0}
+.seat b{display:block;font-size:19px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat p{margin:5px 0 0;font-size:15px;font-weight:800}
+.seat.turn{background:#fff;color:#14102b;transform:translateY(-16px)}
+.seat.out{opacity:.45}
+.foot{margin-top:12px;gap:14px;justify-content:flex-end}
+.foot #err{margin-right:auto;font-weight:800}
+.foot button{font-size:21px;padding:14px 30px}
+.words{display:flex;gap:14px;margin-top:14px}
+.word{background:#fff;color:#14102b;border-radius:22px;padding:12px 24px;font-size:15px;font-weight:800}
+.word strong{display:block;font-size:36px;font-weight:900;letter-spacing:-.03em}
+body:not(.lit) .seat{background:rgba(255,255,255,.12)}
+body:not(.lit) .news{background:none;padding-left:0}
+.lobby{gap:36px;margin-top:8px}
+.lobby .how{font-size:17px}
+.lobby .code{font-size:52px;margin:2px 0}
+.lobby .name{font-size:15px;padding:4px 10px;margin:0 6px 6px 0}
+.lobby .name .av{width:24px;height:24px;padding:4px;margin-right:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.lobby .opts button{font-size:15px;padding:8px 13px}
+.lobby .opts button.on{background:#3be8b0;color:#14102b}
+.lobby .opts button:focus{outline:4px solid #fff;outline-offset:2px}
+#tip{font-size:15px;font-weight:800;min-height:20px;margin-bottom:10px}
+#seats.many{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.many .seat{height:92px;padding:5px;border-radius:18px}
+.many .seat.turn{transform:scale(1.07)}
+body.crowd .big{font-size:46px}
+body.crowd .who{font-size:17px}
+body.crowd .news{font-size:15px;padding-top:6px;padding-bottom:6px;margin-top:4px}
+body.crowd .word{padding:6px 18px;font-size:13px}
+body.crowd .word strong{font-size:26px}
+body.crowd .words{margin-top:6px}
+.many .seat .av{width:28px;height:28px;padding:4px}
+.many .seat b{font-size:14px;margin-top:0}
+.many .seat p{font-size:11px;margin-top:0}
+</style></head><body><main>
+<h1>Le Bluff</h1>
+<section id="lobby" class="lobby"><img id="qr" alt="QR code"><div>
+<div class="how">3 à 12 joueurs. L'intrus a un mot voisin, le bluffeur n'en a aucun.</div>
+<div class="code" id="code"></div><div id="names"></div>
+<div class="opts"><button id="nIntrus"></button><button id="nBluff"></button></div><div class="opts" id="cats"></div><div id="tip"></div>
+<button class="primary" id="start">Démarrer la partie</button></div></section>
+<div id="head" hidden></div>
+<div id="seats"></div>
+<div class="foot"><span id="err"></span><button id="alt" hidden></button><button class="primary" id="go" hidden></button></div>
+</main><script src="/socket.io/socket.io.js"></script><script src="/cards-art.js"></script><script src="/fx.js"></script><script>
+const socket=io();const $=id=>document.getElementById(id);let lastSeq=0,state=null,armed=false;
+const send=ev=>socket.emit(ev,{},r=>{$('err').textContent=r.error&&!(state&&$('tip').textContent===r.error)?r.error:'';});
+// Les réglages sont repris d'une soirée à l'autre, sauf le 18+ qu'on redemande à chaque fois.
+let adultsOk=false,askAdult=false;
+const saved=JSON.parse(localStorage.getItem('ves-bluff')||'null');
+const config=patch=>{const c=Object.assign({intrus:state.intrus,bluffers:state.bluffers,categories:state.categories.filter(x=>x.on).map(x=>x.id),adults:adultsOk},patch);
+ socket.emit('bluff:config',c,r=>{$('err').textContent=r.error||'';$('tip').textContent=r.error||$('tip').textContent;});};
+$('nIntrus').onclick=()=>config({intrus:(state.intrus+1)%6});
+$('nBluff').onclick=()=>config({bluffers:(state.bluffers+1)%6});
+function toggle(c){if(c.adult&&!c.on&&!adultsOk){if(!askAdult){askAdult=true;$('tip').textContent='Tout le monde a 18 ans et est d’accord ? Appuie encore.';return;}adultsOk=true;}
+ const on=state.categories.filter(x=>x.on).map(x=>x.id);config({categories:c.on?on.filter(i=>i!==c.id):on.concat(c.id)});}
+function paintOptions(s){$('nIntrus').textContent='Intrus : '+s.intrus;$('nBluff').textContent='Bluffeurs : '+s.bluffers;
+ if(!$('cats').children.length)s.categories.forEach(c=>{const b=document.createElement('button');b.textContent=c.label;$('cats').appendChild(b);});
+ s.categories.forEach((c,i)=>{const b=$('cats').children[i];b.classList.toggle('on',c.on);b.onclick=()=>toggle(c);});
+ const n=s.players.length,total=s.intrus+s.bluffers;askAdult=false;
+ $('tip').textContent=total===0?'Ajoute au moins un intrus ou un bluffeur.':n<3?'':s.bluffers>0&&n<4?'Le bluffeur se joue à partir de 4 joueurs.':total>s.maxImpostors?'À '+n+' joueurs : '+s.maxImpostors+' imposteur(s) maximum.':'';
+ localStorage.setItem('ves-bluff',JSON.stringify({intrus:s.intrus,bluffers:s.bluffers,categories:s.categories.filter(x=>x.on&&!x.adult).map(x=>x.id)}));}
+let restored=false;
+socket.emit('tv:create',{game:'bluff'},r=>{$('qr').src=r.qr;$('code').textContent=r.code;$('start').focus();
+ if(saved)socket.emit('bluff:config',saved,()=>{restored=true;});else{restored=true;socket.emit('bluff:config',{intrus:1,bluffers:0,categories:['animaux','pays','objets','metiers','corps','nourriture','lieux','loisirs']},()=>{});}});
+$('start').onclick=()=>send('game:start');
+$('go').onclick=()=>{if(state.phase==='vote'&&!armed){armed=true;$('go').textContent='Clore ? Appuie encore';return;}send({clues:'bluff:next',vote:'bluff:close',guess:'bluff:skip',result:'bluff:next',finished:'game:start'}[state.phase]);};
+function settings(){$('lobby').style.display='';$('head').hidden=true;$('seats').innerHTML='';$('go').hidden=$('alt').hidden=true;
+ document.body.classList.remove('lit');document.body.style.backgroundColor='';}
+$('alt').textContent='Réglages';$('alt').onclick=()=>{inSettings=true;settings();$('start').focus();};
+let inSettings=false;
+socket.on('state',s=>{armed=false;
+ if(inSettings&&s.phase==='finished'){state=s;paintOptions(s);return;}
+ inSettings=false;const fresh=s.seq!==lastSeq;lastSeq=s.seq;state=s;const lobby=s.phase==='lobby';
+ const by=id=>s.players.find(p=>p.id===id);
+ $('lobby').style.display=lobby?'':'none';$('head').hidden=lobby;
+ if((lobby||s.phase==='finished')&&restored)paintOptions(s);
+ $('seats').classList.toggle('many',s.players.length>6);document.body.classList.toggle('crowd',s.players.length>6);
+ $('names').innerHTML=s.players.map(p=>'<span class="name">'+avatar(p)+p.name+'</span>').join('');
+ $('seats').innerHTML=lobby?'':s.players.map(p=>'<div class="seat '+(p.out?'out ':'')+(s.speakerId===p.id?'turn':'')+'">'+avatar(p)+'<b>'+p.name+'</b><p>'+
+   (p.role?p.role:s.phase==='vote'?(p.voted?'A voté':'Réfléchit'):s.phase==='clues'?(s.order.indexOf(p.id)?s.order.indexOf(p.id)+1+'e':'1er')+' à parler':'En jeu')+
+   '</p><p>'+(s.phase==='result'||s.phase==='guess'||p.votes?p.votes+' voix':p.score+' point'+(p.score>1?'s':''))+'</p></div>').join('');
+ const speaker=by(s.speakerId),stage=speaker||(s.eliminatedId&&s.phase!=='vote'&&s.phase!=='clues'?by(s.eliminatedId):null);
+ document.body.classList.toggle('lit',!!stage&&s.phase!=='finished');
+ document.body.style.backgroundColor=stage&&s.phase!=='finished'?COLORS[stage.color%6]:'';
+ const title=speaker?speaker.name:s.phase==='vote'?'Votez !':s.phase==='guess'?'Dernière chance':s.phase==='result'?(s.eliminatedId?by(s.eliminatedId).name+' sort':'Égalité'):
+   s.winners==='Civil'?'Les civils gagnent':s.winners==='Intrus'?(s.intrus>1?'Les intrus gagnent':'L’intrus gagne'):s.winners==='Bluffeur'?(s.bluffers>1?'Les bluffeurs gagnent':'Le bluffeur gagne'):'Les imposteurs gagnent';
+ if(!lobby&&fresh){$('head').innerHTML=(speaker?'<div class="who">Tour '+s.round+'. Donne ton indice à voix haute</div>':'')+'<div class="big">'+title+'</div>'+
+   (s.phase!=='finished'?'<div class="news">'+s.news+'</div>':'<div class="words"><div class="word">Mot des civils<strong>'+s.civilWord+'</strong></div>'+(s.intrusWord?'<div class="word">Mot de l’intrus<strong>'+s.intrusWord+'</strong></div>':'')+'</div>');
+  sfx({clues:'turn',vote:'draw',guess:'malus',result:'grand',finished:'win'}[s.phase]);}
+ const label={clues:'Joueur suivant',vote:'Clore le vote',guess:'Passer la devinette',result:'Continuer',finished:'Rejouer'}[s.phase];
+ $('go').hidden=lobby;if(label){$('go').textContent=label;if(fresh)$('go').focus();}
+ $('alt').hidden=s.phase!=='finished';
+});
+</script></body></html>

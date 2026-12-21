@@ -186,31 +186,43 @@ const G={
  enfantchien:MAN(30,28,24)+'M60 56l-8-8v18M60 56h20l8-8v18l-4 4v18M62 66v22M62 70h22',
  petitvelo:O(28,68,15)+O(72,68,15)+'M28 68l18-24h22l4 24M46 44l8 24H28M42 34h10M68 44V26h10'
 };
-// Nom d’icône du document → pictogramme.
-const ICON={'diplôme':'diplome','pont':'pont','chapeau universitaire':'chapeau','médaille académique':'medaille','livre relié':'relie','palette':'palette','outils':'outils','bulles de dialogue':'dialogue','marteau':'marteau','croix douce':'croix','tableau':'tableau','code':'code','toque':'toque','plan':'plan','balance':'balance','fusée discrète':'fusee','ligne de départ':'depart','pinceau':'pinceau','enveloppe':'enveloppe','calendrier':'calendrier','étoile':'etoile','escalier':'escalier','ordinateur portable':'ordinateur','coffre':'coffre','clé ancienne':'cleancienne','étiquette':'etiquette','tasses':'tasses','gare':'gare','cercle d’amis':'cercleamis','badge':'badge','chaussures':'chaussures','anneaux':'anneaux','signature':'signature','arche':'arche','bougies':'bougies','berceau':'berceau','deux berceaux':'jumeaux','mains':'mains','petits pas':'pas','diplôme enfant':'cartable','chien':'chien','chat':'chat','oiseau':'oiseau','poisson':'poisson','cheval':'cheval','clé':'cle','fenêtres':'fenetres','maison jardin':'maisonjardin','chaumière moderne':'chaumiere','verrière':'verriere','valise':'valise','avion':'avion','route':'route','île':'ile','vélo':'velo','voiture':'voiture','piano':'piano','livres':'livres','plante':'plante','table':'table','mains serrées':'poignee','gâteau':'gateau','miroir':'miroir','clé à molette':'molette','lune':'lune','enveloppe rouge douce':'enveloppe','horloge':'horloge','nuage':'nuage','pansement':'pansement','main tendue':'maintendue','aube':'aube','étoile filante':'filante','arc-en-ciel':'arc','bouclier':'bouclier','flèches':'fleches','porte':'porte','boussole':'boussole','chemins':'chemins','anneau posé':'anneaupose','hamac':'hamac','fauteuil':'fauteuil','arbre généalogique':'arbre','guirlande':'guirlande','porte fleurie':'portefleurie','étoile protectrice':'protege','plat familial':'plat','album':'album','tables de rue':'ruetables','chaussons':'chaussons','sac à dos':'sac','maison arbre':'arbre','graphique':'graphique','poignée de main':'poignee','silhouettes':'silhouettes','bureau':'bureau','sceau':'sceau','ampoule':'ampoule','batterie vide':'batterievide','échecs':'echecs','trophée':'trophee','cercle':'cercle','fenêtre':'fenetre','train':'train','montagne':'montagne','dune':'dune','masque':'masqueplongee','globe':'globe','thé':'the','appareil photo':'appareil','vague':'vague','valise vide':'valisevide','aurore':'aurore','sentier':'sentier','patte':'patte','pousses':'pousses','ruche':'ruche','arbres':'arbres','croix patte':'croixpatte','licorne sobre':'licorne','légumes':'panier','éclair':'eclair','laisse':'laisse','nid':'nid','lac':'lac','bouclier patte':'bouclierpatte','rouleau':'rouleau','terrasse':'terrasse','piscine':'piscine','cuisine':'cuisine','voiture ancienne':'ancienne','montre':'montre','cadre':'cadre','spa':'spa','chaîne dorée':'chaine','haut-parleur':'hautparleur','villa':'villa','lampe':'lampe','ticket':'ticket','parapluie':'parapluie','masques':'masques','tourbillon':'tourbillon','roue':'roue','ampoule éteinte':'eteinte','bulles':'bulles','coffret':'coffret','double flèche':'double','main':'main','dossard':'dossard','médaille':'medaille','sifflet':'sifflet','assiette':'assiette','genou':'genou','podium':'podium','ballon':'ballon','lotus':'lotus','chronomètre':'chrono','batterie':'batterie','bouclier cœur':'boucliercoeur','micro':'micro','livre':'livre','play':'play','galerie':'galerie','cœurs':'coeurs','flash':'flash','trophée étoile':'podium','duo':'duo','studio':'studio','page blanche':'page','affiche':'affiche','regard':'regard','clé hôtel':'cleancienne','vinyle':'vinyle','téléphone':'telephone','cadeau':'cadeau','bain':'bain','flamme douce':'flamme','café lit':'cafelit','cabane':'cabane','livre enfant':'livre','petit vélo':'petitvelo','peluche':'doudou','dessin':'dessin','panier':'panier','enfant chien':'enfantchien','cartable':'cartable','tente':'tente','cœur':'coeurs'};
-
 const I='#14102b';
 // Catégorie : [nom, fond de la carte, couleur du texte et du pictogramme].
 const CATS={etudes:['Études','#6fd0ff',I],metier:['Métier','#a78bfa',I],revenu:['Revenu','#3be8b0',I],rencontre:['Rencontre','#ff9f5a',I],union:['Union','#ff5d73',I],enfant:['Enfant','#ffc93c',I],animal:['Animal','#c6f25c',I],maison:['Maison','#ff9f5a',I],voyage:['Voyage','#6fd0ff',I],achat:['Achat','#e7e3ff',I],moment:['Moment','#ff8fc7',I],malus:['Coup dur','#2b2350','#ff5d73'],speciale:['Spéciale','#ffc93c',I],transition:['Transition','#3be8b0',I],famille:['Famille','#ff8fc7',I],business:['Business','#a78bfa',I],aventure:['Aventure','#ff9f5a',I],nature:['Nature','#c6f25c',I],luxe:['Luxe','#ffc93c',I],chaos:['Chance','#ff5d73',I],sport:['Sport','#3be8b0',I],creatif:['Création','#d58bff',I],adulte:['Adulte','#ff5d73',I],doux:['Douceur','#ffc6d9',I]};
 const EXT_NAMES={base:'Base',famille:'Famille élargie',business:'Carrière & Business',aventure:'Voyage & Aventure',nature:'Animaux & Nature',luxe:'Maison & Luxe',chaos:'Chance & Chaos',sport:'Sport & Santé',creatif:'Créatif & Célébrité',adulte:'Adulte 18+',douce:'Enfants & Douceur'};
 
-const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 const stroke=(d,c,w,extra)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+(extra||'')+'/>';
 function glyph(name,color,width){return '<svg viewBox="0 0 100 100">'+stroke(G[name]||G.etoile,color,width||4.5)+'</svg>';}
-/** Une grande forme propre à chaque carte, derrière le pictogramme. */
-function cardArt(c){
- const art=ART[c.id]||['étoile',c.type],cat=CATS[art[1]]||CATS.moment,h=hash(c.id),x=40+h%120,y=66+(h>>>8)%18;
- const shapes=['<circle cx="'+x+'" cy="'+y+'" r="62"/>','<rect x="'+(x-46)+'" y="'+(y-46)+'" width="92" height="92" rx="26" transform="rotate('+(h%45)+' '+x+' '+y+')"/>','<path d="M'+x+' '+(y-62)+'l68 116h-136z"/>'];
- return '<svg viewBox="0 0 200 150" class="vc-svg"><rect width="200" height="150" fill="'+cat[1]+'"/><g fill="#fff" opacity="'+(art[1]==='malus'?.08:.38)+'">'+shapes[h%3]+'</g>'
-  +'<g transform="translate(46 18) scale(1.08)">'+stroke(G[ICON[art[0]]]||G.etoile,cat[2],6.5)+'</g></svg>';
-}
+/** Le visuel de la carte : une image par carte, dans assets/art. */
+function cardArt(c){return '<img class="vc-svg" src="/art/'+c.id+'.webp" alt="">';}
 const signed=n=>(n>0?'+':'')+n;
+// Nos petits pictogrammes de carte : un sourire par point, des billets pour l'argent, un chapeau pour les études.
+const smiley=(mouth,fill)=>'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="'+fill+'" stroke="#14102b" stroke-width="2"/><circle cx="8.5" cy="9.5" r="1.7" fill="#14102b"/><circle cx="15.5" cy="9.5" r="1.7" fill="#14102b"/>'+mouth+'</svg>';
+const HAPPY=smiley('<path d="M6.5 14h11q-1.5 5.5-5.5 5.5T6.5 14z" fill="#14102b"/>','#ffc93c');
+const SAD=smiley('<path d="M7.5 18q4.5-5 9 0" fill="none" stroke="#14102b" stroke-width="2" stroke-linecap="round"/>','#ff5d73');
+const BILL='<svg viewBox="0 0 28 18"><rect x="1" y="1" width="26" height="16" rx="3" fill="#3be8b0" stroke="#14102b" stroke-width="2"/><circle cx="14" cy="9" r="4.2" fill="#14102b"/></svg>';
+const CAP='<svg viewBox="0 0 28 22"><path d="M1 8L14 2l13 6-13 6z M7 11v6q7 6 14 0v-6l-7 3.4z" fill="#14102b"/><path d="M25 9v8" stroke="#14102b" stroke-width="2"/></svg>';
+/** Sourires en haut à gauche : autant de visages que de points. */
+function points(n){
+ if(!n)return '';
+ if(n<0)return '<div class="vc-smiles">'+SAD+'<b>'+n+'</b></div>';
+ return '<div class="vc-smiles">'+(n>4?HAPPY+'<b>×'+n+'</b>':HAPPY.repeat(n))+'</div>';
+}
 /** La carte complète, identique sur la TV et le téléphone. */
 function cardFace(c){
- const art=ART[c.id]||['étoile',c.type],cat=CATS[art[1]]||CATS.moment;
- return '<div class="vc" style="--bg:'+cat[1]+';--ink:'+(art[1]==='malus'?'#fff':I)+'">'+cardArt(c)+'<div class="vc-smiles">'+signed(c.smiles)+'</div>'
-  +'<div class="vc-body"><div class="vc-name">'+c.title+'</div><div class="vc-cat">'+cat[0]+'</div>'
-  +'<p class="vc-text">'+c.text+'</p><p class="vc-eff">'+c.effect+'</p></div></div>';
+ const art=ART[c.id]||['étoile',c.type],kind=art[1],cat=CATS[kind]||CATS.moment,req=c.req||'';
+ // « Prix » seulement pour ce qui s’achète ; ailleurs la condition s’écrit en toutes lettres.
+ const price=['maison','voyage','aventure','achat','luxe','nature'].includes(c.type)&&/(?:^| )rev([1-4])/.exec(req.split('|')[0]),study=/(?:^| )(?:etude|nEtude)([1-4])/.exec(req);
+ let badges='';
+ if(c.revenue)badges+='<span class="vc-badge money">'+BILL.repeat(c.revenue)+'</span>';
+ if(study)badges+='<span class="vc-badge need">'+CAP+'<b>'+study[1]+'</b></span>';
+ let foot='';
+ if(price)foot+='<div class="vc-price">Prix '+BILL.repeat(+price[1])+'</div>';
+ else if(c.condition&&c.condition!=='Aucune'&&kind!=='malus')foot+='<div class="vc-need">Il faut : '+c.condition+'</div>';
+ foot+='<div class="vc-eff">'+(c.help||[]).map(l=>'<p>'+l+'</p>').join('')+'</div><p class="vc-text">'+c.text+'</p>';
+ return '<div class="vc'+(kind==='malus'?' hard':'')+'" style="--bg:'+(kind==='malus'?'#ff5d73':cat[1])+'">'
+  +'<div class="vc-head">'+points(c.smiles)+'<div class="vc-name">'+c.title+'</div></div><div class="vc-cat">'+cat[0]+'</div>'
+  +'<div class="vc-art">'+cardArt(c)+badges+'</div><div class="vc-foot">'+foot+'</div></div>';
 }
 const AVATARS=['chat','etoile','montagne','lotus','lune','vague'];
 const COLORS=['#ff5d73','#3be8b0','#ffc93c','#a78bfa','#6fd0ff','#ff9f5a'];

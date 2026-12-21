@@ -9,7 +9,7 @@
 #meta{display:inline-block;background:#14102b;color:#fff;border-radius:999px;padding:8px 18px;font-size:18px;font-weight:800}
 .brand{position:absolute;left:44px;top:26px;font-size:20px;font-weight:900}
 .rail{position:absolute;left:44px;right:44px;bottom:30px;display:flex;gap:12px}
-.game{flex:1;height:112px;border-radius:22px;background:#14102b;text-align:left;padding:12px 14px;font-size:17px;line-height:1.15;transition:transform .2s;display:flex;flex-direction:column;justify-content:space-between}
+.game{width:220px;height:112px;border-radius:22px;background:#14102b;text-align:left;padding:12px 14px;font-size:17px;line-height:1.15;transition:transform .2s;display:flex;flex-direction:column;justify-content:space-between}
 .game i{display:block;width:34px;height:34px;border-radius:11px}
 .game:focus{transform:translateY(-16px) scale(1.06);background:#fff;color:#14102b}
 .game.soon{opacity:1;color:#8e86bb}.game.soon:focus{color:#14102b}
@@ -21,18 +21,10 @@
 const I='#14102b';
 const art={
  vie:'<rect x="60" y="60" width="150" height="215" rx="24" fill="#fff" transform="rotate(-14 135 167)"/><rect x="200" y="55" width="150" height="215" rx="24" fill="'+I+'" transform="rotate(12 275 162)"/><rect x="130" y="40" width="160" height="235" rx="26" fill="#ffc93c"/><circle cx="185" cy="125" r="12" fill="'+I+'"/><circle cx="237" cy="125" r="12" fill="'+I+'"/><path d="M165 170q45 62 92 0" stroke="'+I+'" stroke-width="16" fill="none" stroke-linecap="round"/>',
- quiz:'<circle cx="230" cy="165" r="140" fill="'+I+'"/><text x="230" y="240" font-size="220" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">?</text><circle cx="75" cy="80" r="44" fill="#fff"/><rect x="40" y="230" width="80" height="80" rx="18" fill="#ffc93c"/><path d="M370 240l48 76h-96z" fill="#ff5d73"/>',
- blind:'<circle cx="220" cy="165" r="140" fill="'+I+'"/><circle cx="220" cy="165" r="55" fill="#fff"/><circle cx="220" cy="165" r="14" fill="'+I+'"/><path d="M340 40v150" stroke="#fff" stroke-width="18"/><circle cx="315" cy="192" r="30" fill="#fff"/>',
- draw:'<path d="M60 240C110 60 190 300 250 150S370 120 390 210" stroke="'+I+'" stroke-width="30" fill="none" stroke-linecap="round"/><rect x="250" y="30" width="56" height="150" rx="10" fill="#fff" transform="rotate(35 278 105)"/>',
- vote:'<rect x="70" y="170" width="80" height="130" rx="18" fill="#fff"/><rect x="175" y="60" width="80" height="240" rx="18" fill="'+I+'"/><rect x="280" y="125" width="80" height="175" rx="18" fill="#fff"/>',
- bluff:'<path d="M60 110q160-70 320 0-10 150-90 150-40 0-70-45-30 45-70 45-80 0-90-150z" fill="'+I+'"/><circle cx="150" cy="150" r="28" fill="#fff"/><circle cx="290" cy="150" r="28" fill="#fff"/>'};
+ bluff:'<path d="M50 70h180v90q0 100-90 120-90-20-90-120z" fill="#fff"/><path d="M210 100h180v90q0 100-90 120-90-20-90-120z" fill="'+I+'"/><path d="M95 135h30M160 135h30M110 200q30 35 60 0" stroke="'+I+'" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M255 165h30M320 165h30M270 250q30-35 60 0" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/>'};
 const list=[
  ['vie','Vie en Sourires','Études, métier, amour, famille. Pose tes cartes et pourris la vie des autres.','2 à 6 joueurs','#ff5d73','/tv'],
- ['quiz','Quiz du salon','8 questions. Chacun répond en secret sur son téléphone, le plus rapide gagne un bonus.','2 à 6 joueurs','#a78bfa','/quiz'],
- ['blind','Blind test','Reconnais le morceau avant les autres.','Bientôt','#3be8b0'],
- ['draw','Dessin deviné','Dessine sur ton téléphone, les autres devinent.','Bientôt','#ffc93c'],
- ['vote','Votes entre amis','Qui est le plus susceptible de… ? On vote en secret.','Bientôt','#6fd0ff'],
- ['bluff','Bluff','Invente une réponse et piège les autres.','Bientôt','#ff9f5a']];
+ ['bluff','Le Bluff','Un mot secret chacun, sauf que quelqu’un n’a pas le même. Démasquez l’intrus.','3 à 6 joueurs','#a78bfa','/bluff']];
 const $=id=>document.getElementById(id);let i=0;
 function show(n){i=n;const g=list[n];$('hero').style.backgroundColor=g[4];$('title').textContent=g[1];$('desc').textContent=g[2];
  $('meta').textContent=g[5]?g[3]+'  —  OK pour jouer':'Bientôt disponible';

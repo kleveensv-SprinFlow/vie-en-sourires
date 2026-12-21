@@ -45,10 +45,10 @@ private fun finish(game: Game) {
 
 class GameTest {
     @Test fun leCatalogueCorrespondAuDocument() {
-        assertEquals(201, CATALOGUE.size)
-        assertEquals(445, CATALOGUE.sumOf { it.copies })
-        assertEquals(81, CATALOGUE.count { it.ext == "base" })
-        assertEquals(190, CATALOGUE.filter { it.ext == "base" }.sumOf { it.copies })
+        assertEquals(203, CATALOGUE.size)
+        assertEquals(450, CATALOGUE.sumOf { it.copies })
+        assertEquals(83, CATALOGUE.count { it.ext == "base" })
+        assertEquals(195, CATALOGUE.filter { it.ext == "base" }.sumOf { it.copies })
     }
 
     @Test fun desPartiesCompletesDansTousLesModes() {
@@ -74,6 +74,64 @@ class GameTest {
         assertNotNull(game.blocked(a, card("maison-appartement")))
     }
 
+    @Test fun laPromotionAugmenteLeMetier() {
+        val (game, a, _) = table()
+        val job = card("metier-artisan")
+        a.board.addAll(listOf(card("etude-formation-express"), job, card("revenu-regulier")))
+        val promo = card("revenu-promotion")
+        a.hand.add(promo)
+        game.draw(a.id)
+        assertNull(game.play(a.id, promo.uid, null)["error"])
+        assertEquals(1, job.earned)
+        assertEquals(promo.def.smiles + 1, a.smiles)
+    }
+
+    @Test fun lesGrandsParentsSontPlafonnesEtLesJumeauxComptentDouble() {
+        val (game, a, _) = table()
+        a.board.addAll(listOf(card("union-pacs"), card("enfant-jumeaux")))
+        val grands = card("fam-grands-parents")
+        a.hand.clear(); a.hand.add(grands)
+        game.draw(a.id)
+        assertNull(game.play(a.id, grands.uid, null)["error"])
+        assertEquals(grands.def.smiles + 2, a.smiles)
+        assertNull(game.endTurn(a.id)["error"])
+        game.turnIndex = 0
+        val child = card("enfant-arrivee")
+        a.hand.clear(); a.hand.add(child)
+        game.draw(a.id)
+        a.hand.removeAll { it !== child }
+        assertNull(game.play(a.id, child.uid, null)["error"])
+        assertEquals(grands.def.smiles + 2 + child.def.smiles, a.smiles)
+    }
+
+    @Test fun lesCoupsDursFontVraimentPerdre() {
+        val (game, a, b) = table()
+        b.smiles = 20
+        b.board.addAll(listOf(card("metier-artisan"), card("union-pacs"), card("enfant-arrivee")))
+        for ((n, id) in listOf("malus-poste", "malus-envol").withIndex()) {
+            val malus = card(id, n)
+            a.hand.clear(); a.hand.add(malus)
+            game.draw(a.id); a.hand.removeAll { it !== malus }
+            assertNull(game.play(a.id, malus.uid, b.id)["error"])
+            assertNull(game.endTurn(a.id)["error"])
+            game.turnIndex = 1
+            b.hand.clear()
+            assertNull(game.endTurn(b.id)["error"])
+        }
+        assertEquals(listOf("union-pacs"), b.board.map { it.def.id })
+    }
+
+    @Test fun laFatigueFaitPasserUnTour() {
+        val (game, a, b) = table()
+        val malus = card("malus-fatigue")
+        a.hand.clear(); a.hand.add(malus)
+        game.draw(a.id); a.hand.removeAll { it !== malus }
+        assertNull(game.play(a.id, malus.uid, b.id)["error"])
+        assertNull(game.endTurn(a.id)["error"])
+        assertEquals(a.id, game.players[game.turnIndex].id)
+        assertFalse(b.skip)
+    }
+
     @Test fun uneProtectionSertUneFois() {
         val (game, a, b) = table()
         b.smiles = 5
@@ -93,6 +151,28 @@ class GameTest {
         assertNotNull(game.configure("classique", EXTENSIONS.take(4).toSet())["error"])
     }
 
+    @Test fun leTourPasseSeulEtLaCarteResteAffichee() {
+        val (game, a, b) = table()
+        a.hand.clear(); a.hand.add(card("animal-chat"))
+        assertNull(game.draw(a.id)["error"])
+        assertNull(game.play(a.id, "animal-chat-t0", null)["error"])
+        game.finishIfDone(a.id)
+        assertEquals(b.id, game.publicState()["turnPlayerId"])
+        // Le tour a changé, mais la TV sait toujours quelle carte vient d’être posée.
+        assertEquals("play", (game.publicState()["played"] as Map<*, *>)["kind"])
+        assertNull(game.draw(b.id)["error"])
+        assertEquals("play", (game.publicState()["played"] as Map<*, *>)["kind"])
+    }
+
+    @Test fun chaqueCarteExpliqueCeQuElleFait() {
+        CATALOGUE.forEach { def ->
+            val lines = explain(def)
+            assertTrue("${def.id} sans explication", lines.isNotEmpty())
+            assertTrue("${def.id} trop long : $lines", lines.size <= 4)
+        }
+        assertEquals("Permet de poser un métier de niveau 2.", explain(CATALOGUE.first { it.id == "etude-licence" }).single())
+    }
+
     @Test fun refuseUnSeulJoueur() {
         val game = Game("9999")
         game.addPlayer("Solo")
@@ -110,20 +190,3 @@ class GameTest {
         assertFalse(game.publicState().toString().contains(a.token))
     }
 }
-
-class QuizTest {
-    @Test fun uneManche() {
-        val quiz = com.vieensourires.tv.game.Quiz("2222", rounds = 2)
-        val a = quiz.addPlayer("A").first!!
-        val b = quiz.addPlayer("B").first!!
-        quiz.start()
-        assertNull(quiz.publicState()["answer"]) // jamais avant la révélation
-        quiz.answer(a.id, 0)
-        assertEquals("question", quiz.phase)
-        quiz.answer(b.id, 1)
-        assertEquals("reveal", quiz.phase)
-        quiz.next(); quiz.next(); quiz.next()
-        assertEquals("finished", quiz.phase)
-    }
-}
-

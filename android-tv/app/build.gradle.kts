@@ -10,8 +10,8 @@ android {
         applicationId = "com.vieensourires.tv"
         minSdk = 23
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 7
+        versionName = "0.6.0"
     }
     // Les pages TV et téléphone viennent directement du prototype web : une seule source.
     sourceSets["main"].assets.srcDir("../../public")

@@ -7,8 +7,8 @@ import android.util.Base64
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.vieensourires.tv.game.Bluff
 import com.vieensourires.tv.game.Game
-import com.vieensourires.tv.game.Quiz
 import com.vieensourires.tv.game.Room
 import fi.iki.elonen.NanoHTTPD
 import fi.iki.elonen.NanoWSD
@@ -21,28 +21,31 @@ class GameServer(private val assets: AssetManager, port: Int) : NanoWSD(port) {
     private val games = HashMap<String, Room>()
     private val clients = HashSet<Client>()
     private val lock = Any()
+    private val ART = Regex("/art/[a-z0-9-]+\\.webp")
 
     override fun serveHttp(session: NanoHTTPD.IHTTPSession): NanoHTTPD.Response {
-        val (file, mime) = when (session.uri) {
+        val (file, mime) = if (ART.matches(session.uri)) session.uri.drop(1) to "image/webp" else when (session.uri) {
             "/", "/home" -> "home.html" to "text/html; charset=utf-8"
+            "/tv" -> "tv-app.html" to "text/html; charset=utf-8"
+            "/bluff" -> "bluff-tv.html" to "text/html; charset=utf-8"
+            "/tv.css" -> "tv.css" to "text/css; charset=utf-8"
             "/fx.js" -> "fx.js" to "application/javascript; charset=utf-8"
             "/cards-art.js" -> "cards-art.js" to "application/javascript; charset=utf-8"
             "/cards.css" -> "cards.css" to "text/css; charset=utf-8"
-            "/tv.css" -> "tv.css" to "text/css; charset=utf-8"
-            "/quiz" -> "quiz-tv.html" to "text/html; charset=utf-8"
-            "/tv" -> "tv-app.html" to "text/html; charset=utf-8"
             "/play" -> playPage(session.parameters["code"]?.firstOrNull()) to "text/html; charset=utf-8"
             "/style.css" -> "app.css" to "text/css; charset=utf-8"
             "/socket.io/socket.io.js" -> "socket-shim.js" to "application/javascript; charset=utf-8"
             else -> return newFixedLengthResponse(NanoHTTPD.Response.Status.NOT_FOUND, "text/plain", "Introuvable")
         }
-        val bytes = assets.open(file).use { it.readBytes() }
+        val bytes = runCatching { assets.open(file).use { it.readBytes() } }.getOrNull()
+            ?: return newFixedLengthResponse(NanoHTTPD.Response.Status.NOT_FOUND, "text/plain", "Introuvable")
         return newFixedLengthResponse(NanoHTTPD.Response.Status.OK, mime, bytes.inputStream(), bytes.size.toLong())
+            .apply { if (mime == "image/webp") addHeader("Cache-Control", "max-age=86400") }
     }
 
     /** Le même QR code /play mène à la manette du jeu choisi sur la TV. */
     private fun playPage(code: String?): String =
-        synchronized(lock) { if (games[code] is Quiz) "quiz-play.html" else "play-app.html" }
+        synchronized(lock) { if (games[code] is Bluff) "bluff-play.html" else "play-app.html" }
 
     override fun openWebSocket(handshake: NanoHTTPD.IHTTPSession): NanoWSD.WebSocket = Client(handshake)
 
@@ -71,7 +74,7 @@ class GameServer(private val assets: AssetManager, port: Int) : NanoWSD(port) {
                 "tv:create" -> {
                     var newCode: String
                     do { newCode = (1000..9999).random().toString() } while (newCode in games)
-                    games[newCode] = if (data.optString("game") == "quiz") Quiz(newCode) else Game(newCode)
+                    games[newCode] = if (data.optString("game") == "bluff") Bluff(newCode) else Game(newCode)
                     code = newCode; isTv = true
                     val url = "http://$host/play?code=$newCode"
                     return mapOf("code" to newCode, "playUrl" to url, "qr" to qrDataUrl(url))
@@ -101,13 +104,11 @@ class GameServer(private val assets: AssetManager, port: Int) : NanoWSD(port) {
                 }
             }
             val game = code?.let { games[it] } ?: return error("Partie introuvable.")
-            return when (event) {
-                "game:start" -> game.start()
-                else -> when (game) {
-                    is Game -> handleCards(game, event, data)
-                    is Quiz -> handleQuiz(game, event, data)
-                    else -> error("Action inconnue.")
-                }
+            return when {
+                event == "game:start" -> game.start()
+                game is Game -> handleCards(game, event, data)
+                game is Bluff -> handleBluff(game, event, data)
+                else -> error("Action inconnue.")
             }
         }
 
@@ -123,15 +124,25 @@ class GameServer(private val assets: AssetManager, port: Int) : NanoWSD(port) {
                     )
                 } else mapOf("error" to "Action réservée à la TV.")
                 "game:play" -> game.play(playerId, data.optString("uid"), data.optString("targetId"))
+                    .also { if ("error" !in it) game.finishIfDone(playerId) }
                 "game:discard" -> game.discard(playerId, data.optString("uid"))
+                    .also { if ("error" !in it) game.finishIfDone(playerId) }
                 "game:endTurn" -> game.endTurn(playerId)
                 else -> mapOf("error" to "Action inconnue.")
             }
 
-        private fun handleQuiz(quiz: Quiz, event: String, data: JSONObject): Map<String, Any?> =
+        private fun handleBluff(bluff: Bluff, event: String, data: JSONObject): Map<String, Any?> =
             when {
-                event == "quiz:answer" -> quiz.answer(playerId, data.optInt("choice", -1))
-                event == "quiz:next" && isTv -> quiz.next()
+                event == "bluff:config" && isTv -> {
+                    val list = data.optJSONArray("categories")
+                    val wanted = (0 until (list?.length() ?: 0)).map { list!!.optString(it) }.toSet()
+                    bluff.configure(data.optInt("intrus"), data.optInt("bluffers"), wanted, data.optBoolean("adults"))
+                }
+                event == "bluff:next" -> bluff.next(playerId, isTv)
+                event == "bluff:vote" -> bluff.vote(playerId, data.optString("targetId"))
+                event == "bluff:guess" -> bluff.guess(playerId, data.optString("word"))
+                event == "bluff:close" && isTv -> bluff.closeVote()
+                event == "bluff:skip" && isTv -> bluff.skipGuess()
                 else -> mapOf("error" to "Action inconnue.")
             }
 

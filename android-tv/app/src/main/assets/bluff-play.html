@@ -1,0 +1,57 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Bluff : joueur</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/cards.css">
+<style>
+main{max-width:560px;margin:auto;padding:1rem}
+h1{font-size:1.5rem}
+.pick{display:flex;gap:.5rem;margin:.4rem 0 1rem}
+.pick button{flex:1;padding:.45rem;aspect-ratio:1;border-radius:50%}
+.pick button.on{background:#fff}
+.pick svg{display:block;width:100%}
+#avatars button.on svg path{stroke:#14102b}
+#err,#msg{color:#ff8a9b;font-weight:800;min-height:1.4em}
+#secret{display:block;width:100%;min-height:170px;border-radius:28px;background:#fff;color:#14102b;font-size:2.4rem;font-weight:900;letter-spacing:-.04em;user-select:none}
+#secret small{display:block;font-size:.95rem;font-weight:700;letter-spacing:0;margin-top:.6rem}
+#status{font-size:1.5rem;margin:1.2rem 0 .8rem}
+#actions button{display:block;width:100%;margin:.6rem 0;padding:1.2rem;font-size:1.15rem}
+.av{width:38px;height:38px}
+</style></head><body><main>
+<h1>Le Bluff</h1>
+<section id="join"><label>Code affiché sur la TV<input id="code" inputmode="numeric" maxlength="4"></label>
+<label>Ton prénom<input id="name" maxlength="20" placeholder="Ex. Sabrina"></label>
+<div>Ta couleur</div><div class="pick" id="colors"></div><div>Ton avatar</div><div class="pick" id="avatars"></div>
+<button class="primary" id="go">Rejoindre</button><p id="err"></p></section>
+<section id="game" hidden><button id="secret" hidden></button><h2 id="status"></h2><div id="actions"></div><div id="msg"></div></section></main>
+<script src="/socket.io/socket.io.js"></script><script src="/cards-art.js"></script><script src="/fx.js"></script><script>
+const socket=io();const $=id=>document.getElementById(id);
+let state=null,myId=null,open=false,key='',color=Math.floor(Math.random()*6),face=0;
+const show=id=>{myId=id;$('join').hidden=true;$('game').hidden=false;render();};
+function picker(box,n,draw,get,set){const paint=()=>{[...box.children].forEach((b,i)=>b.classList.toggle('on',i===get()));};
+ for(let i=0;i<n;i++){const b=document.createElement('button');b.innerHTML=draw(i);b.onclick=()=>{set(i);paint();};box.appendChild(b);}paint();}
+picker($('colors'),6,i=>'<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="'+COLORS[i]+'"/></svg>',()=>color,i=>{color=i;});
+picker($('avatars'),6,i=>glyph(AVATARS[i],'#fff',8),()=>face,i=>{face=i;});
+$('code').value=new URLSearchParams(location.search).get('code')||'';
+$('name').value=localStorage.getItem('ves-name')||'';
+const saved=JSON.parse(localStorage.getItem('ves-session')||'null');
+if(saved&&saved.code===$('code').value)socket.emit('player:rejoin',saved,r=>{if(!r.error)show(saved.playerId);});
+$('go').onclick=()=>{sfx('join');localStorage.setItem('ves-name',$('name').value);
+ socket.emit('player:join',{code:$('code').value.trim(),name:$('name').value,color,avatar:face},r=>{
+ if(r.error){$('err').textContent=r.error;return;}localStorage.setItem('ves-session',JSON.stringify({code:r.code,playerId:r.playerId,token:r.token}));show(r.playerId);});};
+const act=(ev,data)=>socket.emit(ev,data||{},r=>{$('msg').textContent=r.error||'';});
+$('secret').onclick=()=>{open=!open;paintSecret();};
+function paintSecret(){const you=state.you;
+ $('secret').innerHTML=!open?'Mot caché<small>Touche pour le voir, à l’abri des regards</small>':you.bluffer?'Aucun mot<small>Tu es le bluffeur : fais semblant et devine le mot des civils</small>':you.word+'<small>Touche pour le cacher</small>';}
+function button(text,onclick,primary){const b=document.createElement('button');b.textContent=text;b.onclick=onclick;if(primary)b.className='primary';$('actions').appendChild(b);return b;}
+function render(){const s=state;if(!s||!s.you||!myId)return;const you=s.you,p=s.phase;
+ const speaker=s.players.find(x=>x.id===s.speakerId);
+ $('secret').hidden=p==='lobby';if(p!=='lobby')paintSecret();
+ $('status').textContent=p==='lobby'?'Attends le démarrage sur la TV':p==='finished'?'Partie terminée : regarde la TV !':you.out&&p!=='guess'?'Tu es sorti. Silence !':
+  p==='clues'?(s.speakerId===myId?'À toi : donne un indice':'Écoute '+(speaker?speaker.name:'')):p==='vote'?(you.vote?'Vote envoyé. Tu peux encore changer.':s.intrus?'Qui est l’intrus ?':'Qui bluffe ?'):
+  p==='guess'?(s.eliminatedId===myId?'Démasqué ! Devine le mot des civils':'Le bluffeur tente de deviner'):'Regarde la TV';
+ // On ne reconstruit les boutons que si l'écran change, pour ne pas effacer un mot en cours de saisie.
+ const next=[p,s.round,s.speakerId,you.vote,you.out,s.eliminatedId].join('|');if(next===key)return;key=next;$('actions').innerHTML='';
+ if(p==='clues'&&s.speakerId===myId){button('J’ai donné mon indice',()=>act('bluff:next'),true);sfx('turn');if(navigator.vibrate)navigator.vibrate([80,60,80]);}
+ if(p==='vote'&&!you.out)s.players.filter(x=>!x.out&&x.id!==myId).forEach(x=>{button(x.name,()=>act('bluff:vote',{targetId:x.id}),you.vote===x.id).insertAdjacentHTML('afterbegin',avatar(x));});
+ if(p==='guess'&&s.eliminatedId===myId){const input=document.createElement('input');input.maxLength=30;input.placeholder='Le mot des civils';$('actions').appendChild(input);button('Proposer',()=>act('bluff:guess',{word:input.value}),true);}
+}
+socket.on('state',s=>{if(state&&s.phase==='clues'&&(state.phase==='lobby'||state.phase==='finished'))open=false;state=s;render();});
+</script></body></html>

@@ -1,11 +1,27 @@
 /* La carte, identique sur la TV et le téléphone : aplats francs et gros titres. */
-.vc{position:relative;background:var(--bg);color:var(--ink);border-radius:24px;padding:8px;overflow:hidden;text-align:left}
-.vc-svg{display:block;width:100%;border-radius:18px}
-.vc-smiles{position:absolute;top:14px;right:14px;min-width:42px;height:42px;line-height:42px;padding:0 8px;border-radius:21px;background:#14102b;color:#fff;font-weight:900;font-size:18px;text-align:center}
-.vc-body{padding:10px 8px 8px}
-.vc-name{font-size:19px;font-weight:900;line-height:1.05;letter-spacing:-.03em}
-.vc-cat{display:inline-block;background:#14102b;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;margin-top:7px}
-.vc-text{margin:8px 0 0;font-size:13px;line-height:1.3;font-weight:600}
-.vc-eff{margin:5px 0 0;font-size:11px;line-height:1.3;opacity:.72}
+/* Tout est en em : chaque écran règle seulement la taille de police de .vc. */
+.vc{position:relative;background:#fff;color:#14102b;border:.4em solid var(--bg);border-radius:1.5em;padding:.45em;overflow:hidden;text-align:center;font-size:16px}
+.vc-head{display:flex;flex-direction:column;align-items:flex-start;gap:.2em}
+.vc-smiles{display:flex;align-items:center;gap:.12em;min-height:1.4em}
+.vc-smiles svg{width:1.4em;height:1.4em}
+.vc-smiles b{font-size:1.1em;font-weight:900;margin-left:.15em}
+.vc-name{align-self:stretch;text-align:center;font-size:1.2em;font-weight:900;line-height:1.05;letter-spacing:-.03em}
+.vc-cat{background:var(--bg);border-radius:999px;margin:.35em auto;padding:.1em .9em;width:max-content;max-width:100%;font-size:.72em;font-weight:900}
+.vc-art{position:relative}
+.vc-svg{display:block;width:100%;aspect-ratio:6/5;object-fit:cover;border-radius:.9em;background:#14102b22}
+.vc-badge{position:absolute;display:flex;gap:.2em;align-items:center;background:#fff;border:.14em solid #14102b;border-radius:999px;padding:.15em .45em;font-weight:900}
+.vc-badge svg{width:1.5em;height:1.1em}
+.vc-badge.money{right:.3em;bottom:.3em}
+.vc-badge.need{left:.3em;top:.3em}
+.vc-price{display:flex;justify-content:center;align-items:center;gap:.25em;font-weight:900;font-size:.85em;margin-top:.4em}
+.vc-price svg{width:1.7em;height:1.1em}
+.vc-need{font-weight:800;font-size:.72em;margin-top:.45em;line-height:1.25}
+.vc-eff{margin:.45em 0 0;background:#f1eefc;border-radius:.8em;padding:.4em .5em;font-size:.78em;font-weight:700;line-height:1.3}
+.vc-eff p{margin:0}
+.vc-eff p+p{margin-top:.3em}
+.vc-text{margin:.4em 0 .1em;font-size:.72em;line-height:1.3;opacity:.7}
+.vc.hard{background:#2b2350;color:#fff}
+.vc.hard .vc-eff{background:#ff5d73;color:#14102b}
+.vc.hard .vc-cat{color:#14102b}
 .av{display:inline-block;width:38px;height:38px;border-radius:50%;padding:6px;vertical-align:middle;margin-right:8px}
 .av svg{display:block;width:100%;height:100%}

@@ -6,7 +6,7 @@
 
     <application
         android:label="Vie en Sourires"
-        android:icon="@drawable/banner"
+        android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/banner"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"

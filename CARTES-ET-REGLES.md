@@ -5,9 +5,9 @@
 
 ## Résumé du contenu
 
-- **Deck de base : 81 cartes différentes, 190 exemplaires** en partie classique.
+- **Deck de base : 83 cartes différentes, 195 exemplaires** en partie classique.
 - **Extensions : 10 extensions, 120 cartes différentes, 255 exemplaires.**
-- **Total catalogue : 201 cartes différentes, 445 exemplaires.**
+- **Total catalogue : 203 cartes différentes, 450 exemplaires.**
 - Direction visuelle : **sobre premium**, bleu nuit profond, doré fin, turquoise discret, beaucoup d’espace, typographie élégante lisible à 3 mètres sur TV et en main sur téléphone.
 - Chaque visuel doit être créé **en code** (Compose Canvas / SVG / CSS) : formes, dégradés, icônes vectorielles, silhouettes simples, particules fines. Pas d’images copiées, pas de personnages reconnaissables, pas de texte minuscule.
 
@@ -203,11 +203,13 @@ Règles de pose :
 | `moment-anniversaire` | Anniversaire surprise | moment | 3 | 2 | Aucune | Pose; pioche 1 | Tout le monde était dans le secret. | gâteau | crème / turquoise | gâteau sobre, bougies dorées | souvenir qui se pose comme une photo | souffle chaleureux |
 | `moment-reussite-perso` | Fierté personnelle | moment | 2 | 3 | Aucune | Pose | Tu mesures le chemin parcouru. | miroir | crème / turquoise | silhouette face au lever du soleil | souvenir qui se pose comme une photo | souffle chaleureux |
 | `malus-panne` | Panne imprévue | malus | -1 | 3 | Cible un adversaire | Cible perd 1 sourire | Un souci qui coûte du temps. | clé à molette | ardoise / corail | voiture arrêtée, warning discret | carte qui tremble, vignette sombre | son sec, jamais agressif |
-| `malus-fatigue` | Grosse fatigue | malus | -1 | 3 | Cible un adversaire | Cible perd 1; annulé par animal chien | Il va falloir lever le pied. | lune | ardoise / corail | canapé, lumière basse | carte qui tremble, vignette sombre | son sec, jamais agressif |
-| `malus-facture` | Facture salée | malus | -2 | 2 | Cible avec revenu | Cible perd 2 ou défausse un revenu | Le courrier n’apporte pas que des cartes. | enveloppe rouge douce | ardoise / corail | enveloppe, cachet corail | carte qui tremble, vignette sombre | son sec, jamais agressif |
+| `malus-fatigue` | Grosse fatigue | malus | -1 | 3 | Cible un adversaire | Cible passe un tour et perd 1; annulé par animal chien | Impossible de se lever. | lune | ardoise / corail | canapé, lumière basse | carte qui tremble, vignette sombre | son sec, jamais agressif |
+| `malus-facture` | Facture salée | malus | -1 | 2 | Cible avec revenu | Cible perd son dernier revenu et 1 | Le courrier vide le compte. | enveloppe rouge douce | ardoise / corail | enveloppe, cachet corail | carte qui tremble, vignette sombre | son sec, jamais agressif |
 | `malus-retard` | Retard en chaîne | malus | -1 | 3 | Cible un adversaire | Cible défausse 1 carte au hasard | Tout se décale d’un cran. | horloge | ardoise / corail | horloge, lignes de vitesse | carte qui tremble, vignette sombre | son sec, jamais agressif |
-| `malus-dispute` | Dispute futile | malus | -1 | 3 | Cible avec rencontre/union | Cible perd 1; annulé par renouvellement | Un mot de travers, puis le silence. | nuage | ardoise / corail | deux silhouettes dos à dos | carte qui tremble, vignette sombre | son sec, jamais agressif |
+| `malus-dispute` | La rupture | malus | -1 | 3 | Cible en couple | Cible perd son union et 1; annulé par désir partagé ou confiance | Un mot de trop, et chacun part de son côté. | nuage | ardoise / corail | deux silhouettes dos à dos | carte qui tremble, vignette sombre | son sec, jamais agressif |
 | `malus-blessure` | Petite blessure | malus | -1 | 2 | Cible un adversaire | Cible perd 1; sportif perd 2 | Repos forcé, moral à protéger. | pansement | ardoise / corail | pansement stylisé | carte qui tremble, vignette sombre | son sec, jamais agressif |
+| `malus-poste` | Poste supprimé | malus | -1 | 3 | Cible avec métier | Cible perd son métier et 1 | Le bureau ferme du jour au lendemain. | carton | ardoise / corail | carton de bureau | carte qui tremble, vignette sombre | son sec, jamais agressif |
+| `malus-envol` | Départ du nid | malus | -1 | 2 | Cible avec enfant | Cible perd un enfant et 1 | La chambre est vide, le silence aussi. | valise | ardoise / corail | valise près d’une porte | carte qui tremble, vignette sombre | son sec, jamais agressif |
 | `speciale-coup-pouce` | Coup de pouce | speciale | 2 | 3 | Aucune | Pose; pioche 1 | Un proche te donne un vrai coup de main. | main tendue | bleu nuit / or vif | main vers lumière | éclat central, particules fines | arpège lumineux |
 | `speciale-nouveau-depart` | Nouveau départ | speciale | 1 | 2 | Aucune | Pose; pioche 2 puis défausse 1 | Tu repars sur de bonnes bases. | aube | bleu nuit / or vif | horizon clair, chemin | éclat central, particules fines | arpège lumineux |
 | `speciale-etoile` | Étoile filante | speciale | 2 | 2 | Aucune | Prends la première défausse jouable et pose-la | Un souhait tombe au bon moment. | étoile filante | bleu nuit / or vif | étoile sur ciel bleu nuit | éclat central, particules fines | arpège lumineux |
@@ -254,7 +256,7 @@ Règles de pose :
 | `biz-bureau` | Bureau lumineux | business | 3 | 2 | 2 revenus | Pose | Un lieu pour faire grandir les projets. | bureau | noir bleu / doré | bureau vitré de nuit | graphique qui monte, sceau qui se pose | clic + accord confiant |
 | `biz-investisseur` | Investisseur convaincu | business | 4 | 1 | Startup posée | Pose comme 3 revenus | Quelqu’un croit en ta vision. | sceau | noir bleu / doré | sceau doré sur dossier | graphique qui monte, sceau qui se pose | clic + accord confiant |
 | `biz-echec-utile` | Échec utile | business | 2 | 3 | Métier posé | Pose; pioche 2 défausse 1 | Tu apprends plus vite que tu ne tombes. | ampoule | noir bleu / doré | ampoule réparée au fil doré | graphique qui monte, sceau qui se pose | clic + accord confiant |
-| `biz-burnout` | Burn-out | malus | -2 | 2 | Cible avec métier | Cible perd 2; annulé par sabbatique | Le corps dit stop. | batterie vide | ardoise / corail | batterie presque vide | carte qui tremble, vignette sombre | son sec, jamais agressif |
+| `biz-burnout` | Burn-out | malus | -2 | 2 | Cible avec métier | Cible passe un tour et perd 2; annulé par sabbatique | Le corps dit stop. | batterie vide | ardoise / corail | batterie presque vide | carte qui tremble, vignette sombre | son sec, jamais agressif |
 | `biz-concurrent` | Concurrent agressif | malus | -1 | 2 | Cible entrepreneur/startup | Cible perd 1 et défausse 1 | Le marché ne fait pas de cadeau. | échecs | ardoise / corail | pièces d’échecs sobres | carte qui tremble, vignette sombre | son sec, jamais agressif |
 | `biz-prix` | Prix de l’innovation | business | 4 | 1 | Métier niveau 3 ou startup | Pose | Ton travail est reconnu publiquement. | trophée | noir bleu / doré | trophée minimal doré | graphique qui monte, sceau qui se pose | clic + accord confiant |
 | `biz-formation-equipe` | Formation d’équipe | business | 2 | 3 | Métier posé | Pose | Tu fais grandir les autres. | cercle | noir bleu / doré | cercle de chaises, lumière | graphique qui monte, sceau qui se pose | clic + accord confiant |
@@ -313,7 +315,7 @@ Règles de pose :
 | `luxe-montre` | Montre héritée | luxe | 3 | 2 | Aucune | Pose | Le temps transmis en cadeau. | montre | noir / or | montre sur velours | reflet qui traverse la carte | note de piano grave |
 | `luxe-oeuvre-art` | Œuvre d’art | luxe | 4 | 1 | 2 revenus | Pose | Un mur qui raconte une histoire. | cadre | noir / or | cadre doré, abstrait sobre | reflet qui traverse la carte | note de piano grave |
 | `luxe-weekend-spa` | Week-end spa | luxe | 3 | 2 | 2 revenus | Pose; annule fatigue | Le corps dit merci. | spa | noir / or | bassin, bougies, pierre | reflet qui traverse la carte | note de piano grave |
-| `luxe-dette` | Crédit trop lourd | malus | -2 | 2 | Cible maison/luxe | Cible perd 2 ou défausse luxe | Le confort peut coûter cher. | chaîne dorée | ardoise / corail | chaîne fine sur maison | carte qui tremble, vignette sombre | son sec, jamais agressif |
+| `luxe-dette` | Crédit trop lourd | malus | -2 | 2 | Cible maison/luxe | Cible perd son dernier revenu et 2 | Le confort peut coûter cher. | chaîne dorée | ardoise / corail | chaîne fine sur maison | carte qui tremble, vignette sombre | son sec, jamais agressif |
 | `luxe-voisin-bruyant` | Voisin bruyant | malus | -1 | 2 | Cible maison | Cible perd 1 | Le calme n’est pas garanti. | haut-parleur | ardoise / corail | mur, ondes sonores | carte qui tremble, vignette sombre | son sec, jamais agressif |
 | `luxe-maison-reve` | Maison de rêve | luxe | 6 | 1 | Maison + 4 revenus | Pose | Celle que tu dessinais enfant. | villa | noir / or | villa sobre, lumières chaudes | reflet qui traverse la carte | note de piano grave |
 | `luxe-deco` | Décoration signature | luxe | 2 | 3 | Maison posée | Pose | Ton style, jusque dans les détails. | lampe | noir / or | lampe sculpturale | reflet qui traverse la carte | note de piano grave |
