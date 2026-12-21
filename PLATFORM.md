@@ -10,7 +10,7 @@ Android TV native et installable** (APK/AAB), pas seulement une page web
 servie par un PC. L’app TV affiche le catalogue, héberge le serveur local
 embarqué (HTTP + WebSocket), montre le QR code vers son IP locale, et les
 téléphones iOS/Android rejoignent par navigateur sans installation.
-Architecture détaillée : [ANDROID_TV_APP.md](ANDROID_TV_APP.md). Le prototype
+Architecture détaillée : [ANDROID_TV_APP.md](ANDROID_TV_APP.md). Cartes, extensions et règles : [CARTES-ET-REGLES.md](CARTES-ET-REGLES.md). Le prototype
 web lancé depuis un PC reste la référence moteur/règles et l’outil de test
 rapide, pas le produit final.
 

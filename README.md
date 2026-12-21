@@ -12,6 +12,7 @@ Vie en Sourires est le **premier jeu** d’une plateforme de jeux de soirée en 
 **Objectif principal : une vraie application Android TV native installable** (APK/AAB), interface télécommande, serveur local embarqué dans la TV (HTTP + WebSocket), QR code vers l’IP locale de la TV, téléphones iOS/Android par navigateur sans installation, partie 100 % locale. Pas seulement une page web servie par un PC.
 
 - [ANDROID_TV_APP.md](ANDROID_TV_APP.md) — architecture de l’app TV native : Kotlin, Compose for TV, serveur Ktor embarqué, IP locale, permissions, veille, build APK/AAB, installation ADB/USB, Play Store.
+- [CARTES-ET-REGLES.md](CARTES-ET-REGLES.md) — catalogue complet des cartes originales, extensions, visuels à créer en code et règles complètes.
 - [PLATFORM.md](PLATFORM.md) — vision, architecture TV hôte / téléphone manette privée, profils, animations et sons, catalogue futur.
 - [ROADMAP.md](ROADMAP.md) — les phases, du prototype de référence à l’app Android TV native puis au catalogue et aux packs.
 - [android-tv/](android-tv/README.md) — dossier de la future application Android TV native.

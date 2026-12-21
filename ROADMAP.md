@@ -11,7 +11,7 @@ local embarqué dans la TV, QR code vers l’IP locale de la TV. Le prototype
 web servi par un PC est la référence moteur/règles et l’outil de test, pas
 le produit final.
 
-Détail : [PLATFORM.md](PLATFORM.md) et
+Détail : [CARTES-ET-REGLES.md](CARTES-ET-REGLES.md), [PLATFORM.md](PLATFORM.md) et
 [ANDROID_TV_APP.md](ANDROID_TV_APP.md).
 
 ## Phase 1 — Prototype de référence jouable au salon (PC)
