@@ -1,0 +1,17 @@
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:system-ui,Roboto,sans-serif;background:#14102b;background-image:radial-gradient(90% 60% at 100% 0,#3b2a86 0,rgba(59,42,134,0) 70%),radial-gradient(70% 50% at 0 100%,#5a1f55 0,rgba(90,31,85,0) 70%);background-attachment:fixed;color:#fff}
+h1,h2,h3{font-weight:900;letter-spacing:-.02em;margin:.2em 0 .5em}
+.gold,.turq{color:inherit}.muted{color:#c3bbe8}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;padding:.85rem 1.2rem}
+button.primary{background:#fff;color:#14102b}
+button:disabled{opacity:.35}
+input,select{font:inherit;font-size:1.2rem;font-weight:700;width:100%;margin:.35rem 0 1rem;padding:.85rem 1rem;border:2px solid transparent;border-radius:14px;background:rgba(0,0,0,.28);color:#fff}
+input:focus,select:focus{outline:0;border-color:#3be8b0}
+option{color:#000}
+.panel{background:rgba(255,255,255,.08);border-radius:24px;padding:1.2rem}
+.card{background:#fff;color:#14102b;border-radius:20px;padding:.9rem;min-height:150px}
+.card .t{font-size:1.1rem;font-weight:900;line-height:1.15}.card .s{font-weight:900;color:#c2185b;margin-top:.3rem}
+.card p{font-size:.85rem;margin:.5rem 0 0;color:#4a4470}.card p.muted{color:#6d6694;font-weight:700}
+.card.playable{box-shadow:0 0 0 5px #3be8b0}
+.card.sel{background:#ffc93c;outline:0!important;transform:translateY(-6px)}
+.actions{position:sticky;bottom:0;background:#14102b;padding:.7rem 0;z-index:2}

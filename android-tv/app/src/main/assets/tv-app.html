@@ -1,0 +1,38 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vie en Sourires</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tv.css"></head><body><main>
+<h1>Vie en <span class="gold">Sourires</span></h1>
+<section id="lobby" class="lobby"><img id="qr" alt="QR code"><div>
+<div class="how">Scanne le QR code avec ton téléphone,<br>écris ton prénom, puis appuie sur OK.</div>
+<div class="code" id="code"></div><div id="names"></div>
+<div style="font-weight:800;margin:0 0 8px">Extensions</div><div style="margin-bottom:14px"><button class="pack" data-pack="large">Grand large</button> <button class="pack" data-pack="scene">Sous les projecteurs</button> <button class="pack" data-pack="rebond">Rebondissements</button></div>
+<p style="margin:0"><button class="primary" id="start">Démarrer la partie</button> <span id="err" class="muted"></span></p></div></section>
+<section id="play" class="stage" hidden><div class="who" id="who"></div><div class="big" id="turn"></div><div class="news" id="news"></div>
+<div class="players" id="players"></div></section>
+<div id="show" hidden><div id="showCard"></div><div id="showText"></div></div></main><script src="/socket.io/socket.io.js"></script><script src="/fx.js"></script><script>
+const C=['#ff5d73','#3be8b0','#ffc93c','#a78bfa','#6fd0ff','#ff9f5a'];
+const socket=io();const $=id=>document.getElementById(id);
+socket.emit('tv:create',{},r=>{$('qr').src=r.qr;$('code').textContent=r.code;$('start').focus();});
+$('start').onclick=()=>socket.emit('game:start',{},r=>{$('err').textContent=r.error||'';});
+const chosen=new Set();let seq=0,count=0,hideTimer;
+document.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{const p=b.dataset.pack;chosen.has(p)?chosen.delete(p):chosen.add(p);
+ b.classList.toggle('on',chosen.has(p));sfx('draw');socket.emit('game:packs',{packs:[...chosen]},()=>{});});
+function announce(e){const text={play:e.by+' pose',malus:e.by+' attaque '+e.target+' !',shield:e.target+' se protège !'}[e.kind];
+ sfx(e.kind==='win'?'win':e.kind);if(!text)return;
+ $('showCard').innerHTML=cardFace(e.card);$('showText').textContent=text;$('show').hidden=false;
+ $('show').className=e.kind;$('showCard').style.animation='none';$('showCard').offsetWidth;$('showCard').style.animation='';
+ clearTimeout(hideTimer);hideTimer=setTimeout(()=>{$('show').hidden=true;},2800);}
+socket.on('state',s=>{
+ if(s.players.length>count)sfx('join');count=s.players.length;
+ if(s.last&&s.last.seq!==seq){seq=s.last.seq;announce(s.last);}
+ $('lobby').hidden=s.phase!=='lobby';$('play').hidden=s.phase==='lobby';
+ if(s.phase==='lobby')$('lobby').style.display='';else $('lobby').style.display='none';
+ $('names').innerHTML=s.players.map(p=>'<span class="name">'+p.name+'</span>').join('');
+ if(s.phase==='lobby')return;
+ const done=s.phase==='finished';const cur=done?s.winner:s.players.find(p=>p.id===s.turnPlayerId);
+ const n=s.players.findIndex(p=>cur&&p.id===cur.id);$('play').style.backgroundColor=C[n<0?0:n];
+ $('who').textContent=done?'Partie terminée, victoire de':'C’est au tour de';
+ if($('turn').textContent!==(cur?cur.name:'')){$('turn').textContent=cur?cur.name:'';$('turn').style.animation='none';$('turn').offsetWidth;$('turn').style.animation='';}
+ $('news').textContent=s.log[s.log.length-1]||'';
+ $('players').innerHTML=s.players.map((p,k)=>'<div class="player '+(p.id===s.turnPlayerId?'turn':'')+'"><span class="dot" style="background:'+C[k]+'">'+p.name.charAt(0).toUpperCase()+'</span><b>'+p.name+'</b><div class="score">'+p.smiles+' <small>'+(p.connected?'sourires':'déconnecté')+'</small></div>'+p.board.slice(-4).map(c=>'<span class="chip">'+c.title+'</span>').join('')+'</div>').join('');
+});
+</script></body></html>

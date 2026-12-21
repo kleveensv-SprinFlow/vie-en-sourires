@@ -1,0 +1,27 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz du salon</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tv.css"></head><body><main>
+<h1>Quiz du <span class="gold">salon</span></h1>
+<section id="lobby" class="lobby"><img id="qr" alt="QR code"><div>
+<div class="how">Scanne le QR code, écris ton prénom, puis appuie sur OK.</div>
+<div class="code" id="code"></div><div id="names"></div>
+<p><button class="primary" id="start">Démarrer le quiz</button> <span id="err" class="muted"></span></p></div></section>
+<section id="play" hidden><div class="question" id="question"></div><div class="choices" id="choices"></div>
+<div class="foot"><div id="players"></div><button class="primary" id="next"></button></div></section>
+</main><script src="/socket.io/socket.io.js"></script><script src="/fx.js"></script><script>
+const C=['#ff5d73','#6fd0ff','#ffc93c','#3be8b0'];
+const socket=io();const $=id=>document.getElementById(id);let phase='lobby';
+socket.emit('tv:create',{game:'quiz'},r=>{$('qr').src=r.qr;$('code').textContent=r.code;$('start').focus();});
+$('start').onclick=()=>socket.emit('game:start',{},r=>{$('err').textContent=r.error||'';});
+$('next').onclick=()=>socket.emit(phase==='finished'?'game:start':'quiz:next',{},()=>{});
+socket.on('state',s=>{ if(s.phase!==phase)sfx({question:'turn',reveal:'right',finished:'win'}[s.phase]); phase=s.phase;
+ $('lobby').style.display=phase==='lobby'?'':'none';$('play').hidden=phase==='lobby';
+ $('names').innerHTML=s.players.map(p=>'<span class="name">'+p.name+'</span>').join('');
+ if(phase==='lobby')return;
+ const best=Math.max(...s.players.map(p=>p.score));
+ $('question').textContent=phase==='finished'?'🏆 '+s.players.filter(p=>p.score===best).map(p=>p.name).join(' et ')+' : '+best+' points !':s.number+'/'+s.total+'. '+s.question;
+ $('choices').className='choices'+(s.answer==null?'':' shown');
+ $('choices').innerHTML=phase==='finished'?'':s.choices.map((c,i)=>'<div class="choice '+(s.answer===i?'right':'')+'" style="background:'+C[i]+'">'+'ABCD'[i]+'. '+c+'</div>').join('');
+ $('players').innerHTML=s.players.map(p=>'<span class="name">'+(phase==='question'?(p.answered?'✅ ':'⏳ '):phase==='reveal'?(p.choice===s.answer?'✅ ':'❌ '):'')+p.name+' · '+p.score+'</span>').join('');
+ $('next').textContent=phase==='question'?'Voir la réponse':phase==='reveal'?'Question suivante':'Rejouer';$('next').focus();
+});
+</script></body></html>

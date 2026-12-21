@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Joueur</title><link rel="stylesheet" href="/style.css">
+<style>main{max-width:560px;margin:auto;padding:1rem}#choices button{display:block;width:100%;margin:.7rem 0;padding:1.5rem;font-size:1.25rem;color:#14102b;background:#ff5d73}#choices button:nth-child(2){background:#6fd0ff}#choices button:nth-child(3){background:#ffc93c}#choices button:nth-child(4){background:#3be8b0}#choices button.sel{outline:3px solid #39d5c0;opacity:1}</style></head>
+<body><main><h1>Quiz du <span class="gold">salon</span></h1>
+<section id="join" class="panel"><label>Code affiché sur la TV<input id="code" inputmode="numeric" maxlength="4"></label>
+<label>Ton prénom<input id="name" maxlength="20"></label><p><button class="primary" id="go">Rejoindre</button></p><p id="err" class="muted"></p></section>
+<section id="game" hidden><h2 id="status">En attente du démarrage sur la TV…</h2><div id="choices"></div></section></main>
+<script src="/socket.io/socket.io.js"></script><script>
+const socket=io();const $=id=>document.getElementById(id);
+const show=()=>{$('join').hidden=true;$('game').hidden=false;};
+$('code').value=new URLSearchParams(location.search).get('code')||'';
+const saved=JSON.parse(localStorage.getItem('ves-session')||'null');
+if(saved&&saved.code===$('code').value)socket.emit('player:rejoin',saved,r=>{if(!r.error)show();});
+$('go').onclick=()=>socket.emit('player:join',{code:$('code').value.trim(),name:$('name').value},r=>{
+ if(r.error){$('err').textContent=r.error;return;}
+ localStorage.setItem('ves-session',JSON.stringify({code:r.code,playerId:r.playerId}));show();});
+socket.on('state',s=>{ if(!s.you)return; const mine=s.you.choice, p=s.phase;
+ $('status').textContent=p==='lobby'?'En attente du démarrage sur la TV…':p==='finished'?'Fin du quiz, regarde la TV !':p==='reveal'?(mine===s.answer?'✅ Bonne réponse !':'❌ Raté !'):mine==null?s.question:'Réponse envoyée, on attend les autres…';
+ $('choices').innerHTML=p==='question'?s.choices.map((c,i)=>'<button data-i="'+i+'" class="'+(mine===i?'sel':'')+'" '+(mine==null?'':'disabled')+'>'+c+'</button>').join(''):'';
+ document.querySelectorAll('#choices button').forEach(b=>b.onclick=()=>socket.emit('quiz:answer',{choice:+b.dataset.i},()=>{}));
+});
+</script></body></html>

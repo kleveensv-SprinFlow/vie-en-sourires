@@ -9,12 +9,23 @@ téléphone, partie 100 % locale faible latence.
 Architecture complète, choix techniques, permissions, veille, build et
 tests : voir [../ANDROID_TV_APP.md](../ANDROID_TV_APP.md).
 
-## État
+## État (version 0.4.0)
 
-Squelette documentaire pour l’instant. Le code Android complet est à créer
-ici par Claude Desktop / Claude Code, sans casser le prototype web local à
-la racine du dépôt (`src/`, `public/`), qui sert de référence moteur et
-règles.
+Première version jouable, testée sur une Xiaomi TV (Android 11) : catalogue,
+Vie en Sourires avec 3 extensions originales, Quiz du salon, serveur embarqué
+et QR code. L’interface est faite de pages web (`app/src/main/assets/`)
+affichées dans une WebView, pas encore en Compose for TV.
+
+Compiler et installer (JDK 17) :
+
+```bash
+cd android-tv
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Limites connues : pas de service au premier plan (quitter l’app peut perdre la
+partie), pas de reprise après redémarrage.
 
 ## Structure cible
 
