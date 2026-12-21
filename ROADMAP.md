@@ -5,9 +5,16 @@ QR code, sans installation iOS/Android, partie 100 % locale faible latence,
 animations et sound design premium, profils joueurs (nom, avatar, couleur),
 catalogue de jeux. **Vie en Sourires** est le premier jeu.
 
-Détail de la vision et de l’architecture : [PLATFORM.md](PLATFORM.md).
+Objectif principal précisé le 21 décembre 2026 : une **vraie application
+Android TV native installable** (APK/AAB), interface télécommande, serveur
+local embarqué dans la TV, QR code vers l’IP locale de la TV. Le prototype
+web servi par un PC est la référence moteur/règles et l’outil de test, pas
+le produit final.
 
-## Phase 1 — Vie en Sourires jouable au salon
+Détail : [PLATFORM.md](PLATFORM.md) et
+[ANDROID_TV_APP.md](ANDROID_TV_APP.md).
+
+## Phase 1 — Prototype de référence jouable au salon (PC)
 
 Objectif : une vraie partie complète, du scan du QR code au podium, dans des
 conditions réelles de salon.
@@ -61,20 +68,34 @@ Objectif : transformer la coquille en plateforme.
 Critère de sortie : lancer un deuxième jeu ne demande que ses règles et ses
 écrans, pas de réécrire le salon, les profils ni le temps réel.
 
-## Phase 4 — App Android TV hébergeant le serveur local
+## Phase 4 — Application Android TV native (objectif principal)
 
-Objectif : supprimer l’étape PC. On allume la TV, on joue.
+Objectif : une vraie app TV installable. On allume la TV, on ouvre l’app,
+on joue. Aucun PC, aucun navigateur TV à ouvrir à la main.
 
-- [ ] Application Android TV qui embarque le serveur local et affiche le
-      catalogue ; les téléphones rejoignent par QR code comme aujourd’hui.
-- [ ] Démarrage en un geste depuis l’écran d’accueil de la TV, plein écran,
-      télécommande uniquement pour choisir et démarrer.
-- [ ] Robustesse salon : redémarrage de l’app, partie retrouvée, joueurs
-      reconnectés, aucun réglage réseau demandé aux invités.
+Architecture détaillée : [ANDROID_TV_APP.md](ANDROID_TV_APP.md).
+Code dans `android-tv/`, sans casser le prototype web de référence.
+
+- [ ] Projet Kotlin + Jetpack Compose for TV dans `android-tv/` :
+      déclaration Leanback, bannière TV, navigation télécommande complète.
+- [ ] Serveur local embarqué Ktor (HTTP + WebSocket ; NanoHTTPD en plan B)
+      servant le client téléphone et le temps réel.
+- [ ] Découverte de l’IP locale de la TV, QR code vers
+      `http://IP-TV:PORT/play?code=XXXX`, code court affiché en secours.
+- [ ] Moteur de jeu porté en Kotlin pur depuis `src/game.js` /
+      `src/cards.js`, tests équivalents à `test/game.test.js`.
+- [ ] Catalogue, salon QR, table, grands moments animés, podium, sons TV.
+- [ ] Profils nom / couleur / avatar, main privée jamais envoyée à la TV.
+- [ ] Permissions réseau, HTTP local, service au premier plan pendant la
+      partie si nécessaire, écran maintenu éveillé en partie, reconnexions.
+- [ ] APK debug installé par ADB/USB, partie complète testée sur vraie
+      Android TV / Google TV avec iPhone et Android sur le même Wi-Fi.
+- [ ] APK/AAB release signé proprement (keystore hors dépôt), puis
+      publication Play Store TV plus tard.
 - [ ] Garder le mode PC comme environnement de développement et de test.
 
 Critère de sortie : de l’allumage de la TV au premier scan de QR code, aucune
-étape technique visible.
+étape technique visible, et une partie complète se joue sans PC.
 
 ## Phase 5 — Packs et store
 

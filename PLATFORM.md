@@ -5,6 +5,15 @@ C’est le premier titre d’une **plateforme de jeux de soirée en local**, pen
 le salon : la TV est l’écran commun, chaque smartphone devient une manette
 privée, et personne n’installe rien.
 
+Précision du même jour : l’objectif principal est une **vraie application
+Android TV native et installable** (APK/AAB), pas seulement une page web
+servie par un PC. L’app TV affiche le catalogue, héberge le serveur local
+embarqué (HTTP + WebSocket), montre le QR code vers son IP locale, et les
+téléphones iOS/Android rejoignent par navigateur sans installation.
+Architecture détaillée : [ANDROID_TV_APP.md](ANDROID_TV_APP.md). Le prototype
+web lancé depuis un PC reste la référence moteur/règles et l’outil de test
+rapide, pas le produit final.
+
 **Vie en Sourires** est le premier jeu de la plateforme. Il sert de preuve
 d’expérience : si rejoindre, jouer, regarder et rejouer est fluide et beau sur
 ce jeu, la même coquille servira aux suivants.
@@ -28,20 +37,15 @@ installer pour les invités, pas de comptes à créer, pas d’attente.
 ## Architecture cible
 
 ```text
-┌──────────────────────────────┐        Wi-Fi local        ┌─────────────────┐
-│ TV / Android TV              │ ◄────────────────────────► │ Téléphone       │
-│ Catalogue de jeux            │                            │ Manette privée  │
-│ Table commune, scores,       │                            │ Main / choix    │
-│ animations, QR code          │                            │ Nom, avatar     │
-└──────────────┬───────────────┘                            └─────────────────┘
-               │
-┌──────────────▼───────────────┐
-│ Hôte local (serveur)         │
-│ Aujourd’hui : PC du salon    │
-│ Demain : app Android TV      │
-│ Parties, règles, état,       │
-│ diffusion temps réel         │
-└──────────────────────────────┘
+┌──────────────────────────────────────────────┐  Wi-Fi   ┌─────────────────┐
+│ Application Android TV native                │  local   │ Téléphone       │
+│ Interface TV télécommande, catalogue,        │ ◄──────► │ Navigateur      │
+│ table commune, animations, sons, QR code     │          │ Manette privée  │
+│ Serveur local embarqué HTTP + WebSocket      │          │ Main / choix    │
+│ Moteur de jeu, parties, état, temps réel     │          │ Nom, avatar     │
+└──────────────────────────────────────────────┘          └─────────────────┘
+Prototype de référence : même expérience servie par un PC du salon
+(npm start), pour développer et tester les règles rapidement.
 ```
 
 ### TV hôte / catalogue
@@ -66,13 +70,16 @@ installer pour les invités, pas de comptes à créer, pas d’attente.
 - Le téléphone ne décide jamais des règles : il envoie des intentions,
   l’hôte valide et diffuse le nouvel état.
 
-### Hôte local
+### Hôte local : l’application Android TV
 
-- Aujourd’hui, le serveur tourne sur un PC du salon (`npm start`) ; la TV et
-  les téléphones s’y connectent via l’adresse IP locale.
-- Cible : une **application Android TV qui héberge elle-même le serveur
-  local**, pour supprimer l’étape PC. La TV devient alors à la fois l’écran
-  commun et l’hôte de la partie.
+- **Cible principale** : une application Android TV native installable
+  (Kotlin, Jetpack Compose for TV) qui embarque le serveur local
+  (Ktor HTTP + WebSocket, ou NanoHTTPD en plan B), sert le client téléphone,
+  génère le QR code vers l’IP locale de la TV et valide les actions.
+  Détail complet : [ANDROID_TV_APP.md](ANDROID_TV_APP.md), code dans
+  `android-tv/`.
+- Le prototype actuel tourne sur un PC du salon (`npm start`) : il sert de
+  référence moteur/règles et d’environnement de test, pas de produit final.
 - Alternatives possibles plus tard : mini-serveur domestique (type
   Raspberry Pi) ou hébergement en ligne optionnel. Le modèle de référence
   reste le **local sans compte** : la partie vit sur le réseau de la maison,
@@ -80,8 +87,8 @@ installer pour les invités, pas de comptes à créer, pas d’attente.
 
 ### Temps réel et latence
 
-- Communication par WebSocket (Socket.IO dans le prototype) entre l’hôte, la
-  TV et chaque téléphone.
+- Communication par WebSocket natif entre l’app TV et chaque téléphone
+  (Socket.IO dans le prototype PC de référence).
 - En local, l’aller-retour d’une action se compte en millisecondes ou
   dizaines de millisecondes : largement assez pour des jeux de cartes, de
   quiz, de vote ou de dessin. Le ressenti premium viendra des animations,
@@ -123,8 +130,8 @@ Sound design, discret et cohérent :
 - Signatures sonores des grands moments (union, naissance, maison, malus).
 - Ambiance musicale très légère et optionnelle, coupable d’un geste.
 - Le son sort de la TV ; les téléphones restent silencieux ou haptiques.
-- Respecter les règles navigateur : le son démarre après une interaction
-  (création ou démarrage de la partie sur la TV).
+- Dans l’app TV native, le son est géré par l’application (SoundPool /
+  Media3) ; dans le prototype navigateur, il démarre après une interaction.
 
 ## Catalogue de jeux futurs
 

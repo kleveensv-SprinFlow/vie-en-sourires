@@ -1,10 +1,18 @@
-À coller dans Claude Desktop, après avoir ouvert / connecté le dossier « vie-en-sourires » dézippé :
+À coller dans Claude Desktop / Claude Code, après avoir ouvert / connecté le dossier « vie-en-sourires » :
 
-Lis d'abord CLAUDE.md et README.md en entier. C'est le prototype local de Vie en Sourires : TV = table centrale avec QR code, chaque joueur joue depuis son smartphone avec sa main privée, direction sobre premium bleu nuit / or fin / turquoise. Ne copie jamais les cartes, textes ni visuels de Smile Life.
+Lis d'abord CLAUDE.md, ANDROID_TV_APP.md, PLATFORM.md, ROADMAP.md et README.md en entier.
+
+Objectif principal : créer une VRAIE application Android TV native installable (APK, puis AAB plus tard), pas seulement une page web servie par un PC. L'app TV doit afficher le catalogue de jeux locaux, être navigable à la télécommande, embarquer un serveur local HTTP + WebSocket, afficher un QR code vers l'IP locale de la TV, et permettre à chaque joueur de rejoindre depuis son smartphone iPhone ou Android par le navigateur, sans installation et sans compte, avec nom / couleur / avatar et main privée sur le téléphone. Partie 100 % locale, faible latence, animations et sound design premium, direction sobre premium bleu nuit / or fin / turquoise. Vie en Sourires est le premier jeu. Ne copie jamais les cartes, textes ni visuels de Smile Life : contenu 100 % original.
+
+Le prototype web actuel à la racine du dépôt (src/, public/, npm start sur PC) sert de référence moteur et règles. Ne le casse pas. Crée l'application native dans le dossier android-tv/ : Kotlin, Jetpack Compose for TV, serveur embarqué Ktor (NanoHTTPD seulement en plan B), client téléphone web servi par la TV, moteur de jeu Kotlin pur porté depuis src/game.js et src/cards.js avec tests équivalents à test/game.test.js.
 
 Première mission, dans cet ordre :
-1. Vérifie que le projet démarre chez moi : guide-moi pas à pas pour npm install puis npm start, et dis-moi exactement quelle adresse ouvrir sur l'Android TV (l'IP locale, pas localhost) et comment les téléphones rejoignent par QR code sur le même Wi-Fi.
-2. Si une erreur apparaît, corrige-la dans le code, relance npm test, et explique-moi en une phrase ce que tu as changé.
-3. Une fois la partie testée TV + 2 téléphones, propose-moi UNE seule amélioration suivante (la plus utile), avec son coût en temps, et attends mon OK avant de coder.
+1. Vérifie l'environnement : Android Studio / SDK / JDK disponibles ou à installer, émulateur Android TV, et dis-moi simplement ce qui manque.
+2. Crée le projet Android TV dans android-tv/ : déclaration Leanback, bannière TV, écran catalogue minimal navigable à la télécommande, salon avec QR code vers l'IP locale de la TV.
+3. Ajoute le serveur local embarqué : il sert le client téléphone, gère le WebSocket, les profils nom / couleur / avatar, et ne transmet jamais les mains privées à l'écran TV.
+4. Porte le moteur de jeu en Kotlin pur avec ses tests, puis branche une partie complète : rejoindre, démarrer, piocher, poser, défausser, fin du tour, podium.
+5. Génère un APK debug, explique-moi pas à pas comment l'installer sur ma vraie Android TV (ADB ou USB), comment ouvrir l'app depuis l'écran d'accueil TV, et comment les téléphones rejoignent par QR code sur le même Wi-Fi.
+6. Si une erreur apparaît, corrige-la, relance les tests, et explique-moi en une phrase ce que tu as changé.
+7. Une fois la partie testée sur vraie TV + 1 iPhone + 1 Android, propose-moi UNE seule amélioration suivante (la plus utile), avec son coût en temps, et attends mon OK avant de coder.
 
-Règles : code simple, pas de framework front, pas de base de données, français dans l'interface, ne jamais envoyer la main d'un joueur à la TV, valider chaque action côté serveur, npm test après chaque changement du moteur.
+Règles : français dans l'interface et les explications, code simple et lisible, valider chaque action côté hôte TV, privé reste privé, aucun compte, aucun serveur en ligne obligatoire, aucun secret ni keystore commité dans Git, tests du moteur après chaque changement de règles.

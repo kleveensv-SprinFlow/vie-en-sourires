@@ -4,7 +4,9 @@ Brief pour Claude Desktop / Claude Code. Lis ce fichier avant de modifier le pro
 
 ## Le projet
 
-**Vie en Sourires** est le premier jeu d’une **plateforme de jeux locaux** (décision du 21 décembre 2026) : catalogue de jeux sur la TV, joueurs qui rejoignent par QR code depuis n’importe quel smartphone iOS/Android sans installation ni compte, partie 100 % locale faible latence, profils joueurs (nom, couleur, avatar), animations et sound design premium, puis d’autres jeux sur la même coquille. Lis [PLATFORM.md](PLATFORM.md) pour la vision et l’architecture cible, et [ROADMAP.md](ROADMAP.md) pour les phases. Le code actuel est la phase 1 : un seul jeu, serveur sur un PC du salon. Toute évolution doit rapprocher de la plateforme sans casser le prototype jouable.
+**Vie en Sourires** est le premier jeu d’une **plateforme de jeux locaux** (décision du 21 décembre 2026) : catalogue de jeux sur la TV, joueurs qui rejoignent par QR code depuis n’importe quel smartphone iOS/Android sans installation ni compte, partie 100 % locale faible latence, profils joueurs (nom, couleur, avatar), animations et sound design premium, puis d’autres jeux sur la même coquille.
+
+**Objectif principal, précisé le 21 décembre 2026 : une vraie application Android TV native installable** (APK/AAB), interface TV télécommande, serveur local embarqué dans l’app TV (HTTP + WebSocket), QR code vers l’IP locale de la TV, client téléphone web servi par la TV. Pas seulement une page web servie par un PC. Lis [ANDROID_TV_APP.md](ANDROID_TV_APP.md) pour l’architecture précise, [PLATFORM.md](PLATFORM.md) pour la vision, [ROADMAP.md](ROADMAP.md) pour les phases. Le code web actuel est la phase 1 et la **référence moteur/règles** : un seul jeu, serveur sur un PC du salon. Crée l’app native dans `android-tv/` sans casser ce prototype jouable.
 
 Le jeu lui-même : cartes de vie familial **original**, direction **sobre premium** (bleu nuit profond, doré fin, turquoise discret, beaucoup d’espace, typographie élégante lisible de loin).
 Expérience cible : **la TV est la table centrale** (plateaux, scores en sourires, tour en cours, QR code) ; **chaque joueur joue depuis son smartphone** (main privée), en rejoignant par **QR code** sur le même Wi-Fi. Aucun compte, aucune installation côté joueurs.
@@ -15,7 +17,7 @@ Le jeu est inspiré des mécaniques générales des jeux de parcours de vie, mai
 
 ## Architecture
 
-Architecture cible de la plateforme (détail dans [PLATFORM.md](PLATFORM.md)) : TV hôte affichant le catalogue puis la table commune, téléphone manette privée rejoint par QR code, hôte local qui valide les actions et diffuse l’état en temps réel. Aujourd’hui l’hôte est un PC du salon ; la cible phase 4 est une app Android TV qui héberge elle-même le serveur local. Garde le code découpé pour que la coquille commune (salon QR, profils, temps réel, animations, sons, podium) puisse servir à d’autres jeux sans réécrire Vie en Sourires.
+Architecture cible (détail dans [ANDROID_TV_APP.md](ANDROID_TV_APP.md) et [PLATFORM.md](PLATFORM.md)) : **application Android TV native** en Kotlin + Jetpack Compose for TV, catalogue et table commune à la télécommande, serveur local embarqué Ktor (HTTP + WebSocket, NanoHTTPD en plan B), QR code vers l’IP locale de la TV, client téléphone web servi par la TV, moteur Kotlin pur porté depuis `src/game.js`. Aujourd’hui l’hôte de référence est un PC du salon ; ce n’est pas le produit final. Garde le code découpé pour que la coquille commune (salon QR, profils, temps réel, animations, sons, podium) puisse servir à d’autres jeux sans réécrire Vie en Sourires.
 
 Code actuel (phase 1) :
 
@@ -47,10 +49,12 @@ npm test       # tests du moteur (node --test)
 
 ## Prochaines étapes
 
-Suis [ROADMAP.md](ROADMAP.md). En résumé :
+Suis [ROADMAP.md](ROADMAP.md) et [ANDROID_TV_APP.md](ANDROID_TV_APP.md). En résumé :
 
-1. **Phase 1 — Vie en Sourires jouable au salon** : partie complète testée TV + téléphones réels iPhone/Android, écran de fin podium + « Rejouer », reconnexion propre, équilibrage partie courte / classique, joueurs IA pour tester seul.
+1. **Phase 1 — Prototype de référence jouable au salon (PC)** : partie complète testée TV + téléphones réels iPhone/Android, écran de fin podium + « Rejouer », reconnexion propre, équilibrage partie courte / classique, joueurs IA pour tester seul.
 2. **Phase 2 — Profils, animations, sons** : nom / couleur / avatar avec mémoire locale sur le téléphone, salon TV vivant, animations des grands moments (union, enfant, maison, coup dur), sound design premium sur la TV, haptique téléphone.
 3. **Phase 3 — Catalogue multi-jeux** : écran catalogue TV navigable à la télécommande, coquille commune extraite (salon QR, profils, temps réel, animations, sons, podium), deuxième jeu original simple (quiz ou votes).
-4. **Phase 4 — App Android TV hôte** : l’app TV embarque le serveur local, plus besoin de PC ; le mode PC reste l’environnement de développement.
+4. **Phase 4 — Application Android TV native, objectif principal** : créer le projet Kotlin + Compose for TV dans `android-tv/`, serveur Ktor embarqué, QR code vers l’IP locale de la TV, moteur porté en Kotlin pur avec tests, APK debug installé par ADB/USB, partie complète sur vraie TV sans PC, puis AAB release et Play Store plus tard. Le mode PC reste l’environnement de développement et la référence règles.
 5. **Phase 5 — Packs et store** : packs de cartes et de contenu, boutique dans le catalogue, statistiques de salon locales. Hébergement en ligne seulement en option, jamais au détriment du modèle local sans compte.
+
+Quand Kleveens demande de créer l’app TV : travaille dans `android-tv/`, ne casse pas le prototype web, explique en français simple ce qui est installé, comment lancer l’APK sur la TV et comment les téléphones rejoignent par QR code.

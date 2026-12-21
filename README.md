@@ -1,4 +1,4 @@
-# Vie en Sourires — premier jeu d’une plateforme de jeux locaux TV + téléphones
+# Vie en Sourires — plateforme de jeux locaux, app Android TV native + téléphones
 
 Jeu de cartes de vie familial **original**, inspiré des mécaniques générales des jeux de parcours de vie (études, métier, rencontres, famille, maison…), sans copier les cartes, textes ni visuels de Smile Life ou d’un autre jeu.
 
@@ -7,12 +7,16 @@ La **TV affiche la table centrale** et un **QR code** ; chaque joueur rejoint de
 
 ## La vision plateforme
 
-Vie en Sourires est le **premier jeu** d’une plateforme de jeux de soirée en local : catalogue de jeux sur la TV, joueurs qui rejoignent par QR code avec leur nom, leur couleur et leur avatar, animations et sound design premium, puis d’autres jeux (quiz, blind test, dessin, votes…) sur la même coquille. À terme, une application Android TV hébergera elle-même le serveur local, sans PC.
+Vie en Sourires est le **premier jeu** d’une plateforme de jeux de soirée en local : catalogue de jeux sur la TV, joueurs qui rejoignent par QR code avec leur nom, leur couleur et leur avatar, animations et sound design premium, puis d’autres jeux (quiz, blind test, dessin, votes…) sur la même coquille.
 
+**Objectif principal : une vraie application Android TV native installable** (APK/AAB), interface télécommande, serveur local embarqué dans la TV (HTTP + WebSocket), QR code vers l’IP locale de la TV, téléphones iOS/Android par navigateur sans installation, partie 100 % locale. Pas seulement une page web servie par un PC.
+
+- [ANDROID_TV_APP.md](ANDROID_TV_APP.md) — architecture de l’app TV native : Kotlin, Compose for TV, serveur Ktor embarqué, IP locale, permissions, veille, build APK/AAB, installation ADB/USB, Play Store.
 - [PLATFORM.md](PLATFORM.md) — vision, architecture TV hôte / téléphone manette privée, profils, animations et sons, catalogue futur.
-- [ROADMAP.md](ROADMAP.md) — les phases : 1. Vie en Sourires jouable au salon, 2. profils / animations / sons, 3. catalogue multi-jeux, 4. app Android TV hôte, 5. packs et store.
+- [ROADMAP.md](ROADMAP.md) — les phases, du prototype de référence à l’app Android TV native puis au catalogue et aux packs.
+- [android-tv/](android-tv/README.md) — dossier de la future application Android TV native.
 
-Le prototype actuel correspond à la phase 1 : un seul jeu, serveur lancé depuis un PC du salon.
+Le prototype actuel à la racine du dépôt correspond à la phase 1 : un seul jeu, serveur lancé depuis un PC du salon. Il sert de **référence moteur et règles** et d’outil de test rapide ; le produit final est l’app TV native. Les instructions ci-dessous concernent ce prototype PC.
 
 ## Ce qu’il faut
 
@@ -68,9 +72,13 @@ Au premier `npm start`, Windows peut demander d’autoriser Node.js sur le rése
 
 ## Android TV
 
+Prototype PC actuel :
+
 - Utilise le navigateur de la TV (ou installe un navigateur depuis le Play Store de la TV si aucun n’est présent).
 - Mets la page en plein écran si le navigateur le propose.
 - La télécommande ne sert qu’à créer/démarrer la partie : le jeu se joue sur les téléphones.
+
+Produit cible : **application Android TV native installable**, lancée depuis l’écran d’accueil de la TV, sans PC et sans navigateur à ouvrir. Voir [ANDROID_TV_APP.md](ANDROID_TV_APP.md) et le dossier [android-tv/](android-tv/README.md).
 
 ## Dépannage
 
@@ -101,7 +109,9 @@ public/play.html Écran téléphone (main privée)
 public/style.css Direction sobre premium
 test/           Tests du moteur (npm test)
 PLATFORM.md     Vision et architecture de la plateforme de jeux locaux
-ROADMAP.md      Phases de développement, du prototype au catalogue
+ANDROID_TV_APP.md Architecture de l’app Android TV native (objectif principal)
+android-tv/     Future application Android TV native (Kotlin, Compose for TV)
+ROADMAP.md      Phases de développement, du prototype à l’app TV native
 CLAUDE.md       Brief pour Claude Desktop / Claude Code
 ```
 
