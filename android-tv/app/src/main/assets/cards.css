@@ -1,0 +1,11 @@
+/* La carte, identique sur la TV et le téléphone : aplats francs et gros titres. */
+.vc{position:relative;background:var(--bg);color:var(--ink);border-radius:24px;padding:8px;overflow:hidden;text-align:left}
+.vc-svg{display:block;width:100%;border-radius:18px}
+.vc-smiles{position:absolute;top:14px;right:14px;min-width:42px;height:42px;line-height:42px;padding:0 8px;border-radius:21px;background:#14102b;color:#fff;font-weight:900;font-size:18px;text-align:center}
+.vc-body{padding:10px 8px 8px}
+.vc-name{font-size:19px;font-weight:900;line-height:1.05;letter-spacing:-.03em}
+.vc-cat{display:inline-block;background:#14102b;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;margin-top:7px}
+.vc-text{margin:8px 0 0;font-size:13px;line-height:1.3;font-weight:600}
+.vc-eff{margin:5px 0 0;font-size:11px;line-height:1.3;opacity:.72}
+.av{display:inline-block;width:38px;height:38px;border-radius:50%;padding:6px;vertical-align:middle;margin-right:8px}
+.av svg{display:block;width:100%;height:100%}

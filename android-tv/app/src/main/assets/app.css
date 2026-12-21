@@ -15,3 +15,5 @@ option{color:#000}
 .card.playable{box-shadow:0 0 0 5px #3be8b0}
 .card.sel{background:#ffc93c;outline:0!important;transform:translateY(-6px)}
 .actions{position:sticky;bottom:0;background:#14102b;padding:.7rem 0;z-index:2}
+[hidden]{display:none!important}
+button.on{background:#3be8b0;color:#14102b}

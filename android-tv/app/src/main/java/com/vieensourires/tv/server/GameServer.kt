@@ -26,6 +26,8 @@ class GameServer(private val assets: AssetManager, port: Int) : NanoWSD(port) {
         val (file, mime) = when (session.uri) {
             "/", "/home" -> "home.html" to "text/html; charset=utf-8"
             "/fx.js" -> "fx.js" to "application/javascript; charset=utf-8"
+            "/cards-art.js" -> "cards-art.js" to "application/javascript; charset=utf-8"
+            "/cards.css" -> "cards.css" to "text/css; charset=utf-8"
             "/tv.css" -> "tv.css" to "text/css; charset=utf-8"
             "/quiz" -> "quiz-tv.html" to "text/html; charset=utf-8"
             "/tv" -> "tv-app.html" to "text/html; charset=utf-8"
@@ -82,7 +84,7 @@ class GameServer(private val assets: AssetManager, port: Int) : NanoWSD(port) {
                 "player:join" -> {
                     val game = games[data.optString("code")]
                         ?: return error("Code de partie introuvable. Vérifie le code affiché sur la TV.")
-                    val (player, problem) = game.addPlayer(data.optString("name"))
+                    val (player, problem) = game.addPlayer(data.optString("name"), data.optInt("color", -1), data.optInt("avatar", 0))
                     if (player == null) return error(problem!!)
                     code = game.code; playerId = player.id
                     return mapOf("playerId" to player.id, "code" to game.code, "token" to player.token)
@@ -111,10 +113,14 @@ class GameServer(private val assets: AssetManager, port: Int) : NanoWSD(port) {
 
         private fun handleCards(game: Game, event: String, data: JSONObject): Map<String, Any?> =
             when (event) {
-                "game:draw" -> game.draw(playerId)
-                "game:packs" -> if (isTv) {
-                    val list = data.optJSONArray("packs")
-                    game.choosePacks((0 until (list?.length() ?: 0)).map { list!!.optString(it) }.toSet())
+                "game:draw" -> game.draw(playerId, data.optString("from") == "discard")
+                "game:config" -> if (isTv) {
+                    val list = data.optJSONArray("exts")
+                    game.configure(
+                        if (data.has("mode")) data.optString("mode") else null,
+                        list?.let { (0 until it.length()).map { i -> it.optString(i) }.toSet() },
+                        data.optBoolean("adults"),
+                    )
                 } else mapOf("error" to "Action réservée à la TV.")
                 "game:play" -> game.play(playerId, data.optString("uid"), data.optString("targetId"))
                 "game:discard" -> game.discard(playerId, data.optString("uid"))

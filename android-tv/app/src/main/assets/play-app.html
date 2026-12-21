@@ -1,46 +1,108 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vie en Sourires — Joueur</title><link rel="stylesheet" href="/style.css">
-<style>main{max-width:560px;margin:auto;padding:1rem}.hand{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;padding-bottom:6.5rem}
-.card{animation:deal .4s cubic-bezier(.2,1.4,.4,1) both;transition:transform .15s,opacity .2s}.card:not(.playable){opacity:.6}.card.sel{opacity:1}
-.card.fly{transform:translateY(-110vh) rotate(-12deg);transition:transform .45s ease-in}
-#actions{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:.7rem;background:#14102b;margin:0}
-@keyframes deal{from{transform:translateY(40px) scale(.8);opacity:0}}
-@media(prefers-reduced-motion:reduce){.card{animation:none;transition:none}}</style></head>
-<body><main><h1>Vie en Sourires</h1>
-<section id="join" class="panel"><label>Code affiché sur la TV<input id="code" inputmode="numeric" maxlength="4"></label>
-<label>Ton prénom<input id="name" maxlength="20" placeholder="Ex. Sabrina"></label><p><button class="primary" id="go">Rejoindre</button></p><p id="err" class="muted"></p></section>
-<section id="game" hidden><div class="panel"><h2 id="status"></h2><div id="who"></div><div id="msg" class="muted"></div></div>
-<label id="targetWrap" hidden>Cible du coup dur<select id="target"></select></label>
-<h3>Ta main (secrète)</h3><div class="hand" id="hand"></div>
-<div class="actions" id="actions"><button id="draw">Piocher</button><button class="primary" id="play">Poser</button><button id="discard">Défausser</button><button id="end">Fin du tour</button></div></section></main>
-<script src="/socket.io/socket.io.js"></script><script src="/fx.js"></script><script>
-const socket=io();const $=id=>document.getElementById(id);let selected=null,myId=null,state=null,seq=0,shown=new Set(),myTurnBefore=false;
+<title>Vie en Sourires : joueur</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/cards.css">
+<style>
+main{max-width:560px;margin:auto;padding:1rem 1rem 7.5rem}
+h1{font-size:1.5rem}
+.pick{display:flex;gap:.5rem;margin:.4rem 0 1rem}
+.pick button{flex:1;padding:.45rem;aspect-ratio:1;border-radius:50%}
+.pick button.on{background:#fff}
+.pick svg{display:block;width:100%}
+#avatars button.on svg path{stroke:#14102b}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#fff;color:#14102b;border-radius:26px;padding:1rem 1.2rem}
+.top h2{margin:0 0 .4rem;font-size:1.5rem;line-height:1.05}
+.top #who{font-weight:800}
+.score{font-size:3.4rem;font-weight:900;letter-spacing:-.05em}
+#msg{color:#ff8a9b;font-weight:800;min-height:1.4em;margin:.6rem 0}
+#hand{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+#hand>div{animation:deal .45s cubic-bezier(.2,1.3,.4,1) both;cursor:pointer}
+#hand .vc-eff{display:none}#hand .vc-name{font-size:1.05rem}#hand .vc-text{font-size:.75rem}
+#hand .ok .vc{box-shadow:0 0 0 5px #fff}
+#hand .no .vc{opacity:.38}
+.why{font-size:.75rem;font-weight:700;color:#c3bbe8;text-align:center;margin-top:.45rem}
+#mine{font-size:.9rem;font-weight:700;color:#c3bbe8;line-height:1.6}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:.5rem;padding:.7rem;background:#14102b}
+#bar button{flex:1;padding:1rem .4rem}
+#sheet{position:fixed;inset:0;background:#14102b;overflow:auto;padding:1rem;z-index:3}
+#big{max-width:340px;margin:0 auto;animation:deal .3s both}
+#big .vc-name{font-size:1.9rem}#big .vc-text{font-size:1.05rem}#big .vc-eff{font-size:.95rem}
+#info{max-width:340px;margin:.8rem auto;font-size:.95rem;font-weight:600;line-height:1.5}
+#info b{color:#3be8b0}
+#sheet .btns{display:flex;gap:.5rem;max-width:340px;margin:auto}
+#sheet .btns button{flex:1}
+#close{display:block;margin:.6rem auto 0}
+.fly{transform:translateY(-110vh) rotate(-12deg);transition:transform .45s ease-in}
+@keyframes deal{from{transform:translateY(40px) scale(.85);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Vie en Sourires</h1>
+<section id="join"><label>Code affiché sur la TV<input id="code" inputmode="numeric" maxlength="4"></label>
+<label>Ton prénom<input id="name" maxlength="20" placeholder="Ex. Sabrina"></label>
+<div>Ta couleur</div><div class="pick" id="colors"></div><div>Ton avatar</div><div class="pick" id="avatars"></div>
+<button class="primary" id="go">Rejoindre</button><p id="err"></p></section>
+<section id="game" hidden><div class="top"><div><h2 id="status"></h2><div id="who"></div></div><div class="score" id="score"></div></div>
+<div id="msg"></div><div id="hand"></div><h3>Ta vie</h3><div id="mine"></div>
+<div id="bar"><button class="primary" id="draw">Piocher</button><button id="take">Prendre la défausse</button><button id="end">Fin du tour</button></div></section></main>
+<div id="sheet" hidden><div id="big"></div><div id="info"></div><label id="targetWrap" hidden>Qui reçoit ce coup dur ?<select id="target"></select></label>
+<div class="btns"><button class="primary" id="play">Poser</button><button id="discard">Défausser</button></div><button id="close">Fermer</button></div>
+<script src="/socket.io/socket.io.js"></script><script src="/cards-art.js"></script><script src="/fx.js"></script><script>
+const socket=io();const $=id=>document.getElementById(id);
+let selected=null,myId=null,state=null,seen=0,myTurnBefore=false,color=Math.floor(Math.random()*6),face=0;
+const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p);};
 const show=id=>{myId=id;$('join').hidden=true;$('game').hidden=false;};
+function picker(box,n,draw,get,set){const paint=()=>{[...box.children].forEach((b,i)=>b.classList.toggle('on',i===get()));};
+ for(let i=0;i<n;i++){const b=document.createElement('button');b.innerHTML=draw(i);b.onclick=()=>{set(i);paint();sfx('draw');};box.appendChild(b);}paint();}
+picker($('colors'),6,i=>'<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="'+COLORS[i]+'"/></svg>',()=>color,i=>{color=i;});
+picker($('avatars'),6,i=>glyph(AVATARS[i],'#fff',8),()=>face,i=>{face=i;});
 $('code').value=new URLSearchParams(location.search).get('code')||'';
+$('name').value=localStorage.getItem('ves-name')||'';
 const saved=JSON.parse(localStorage.getItem('ves-session')||'null');
 if(saved&&saved.code===$('code').value)socket.emit('player:rejoin',saved,r=>{if(!r.error)show(saved.playerId);});
-$('go').onclick=()=>{sfx('join');socket.emit('player:join',{code:$('code').value.trim(),name:$('name').value},r=>{
- if(r.error){$('err').textContent=r.error;return;}localStorage.setItem('ves-session',JSON.stringify({code:r.code,playerId:r.playerId}));show(r.playerId);});};
-const act=(ev,data,sound)=>socket.emit(ev,data||{},r=>{if(r.error){$('msg').textContent=r.error;render();return;}$('msg').textContent='';if(sound){sfx(sound);if(navigator.vibrate)navigator.vibrate(40);}selected=null;render();});
-const picked=()=>{if(!selected)$('msg').textContent='Touche d’abord une carte.';return selected;};
-const fly=()=>{const el=document.querySelector('[data-uid="'+selected+'"]');if(el)el.classList.add('fly');};
-$('draw').onclick=()=>act('game:draw',{},'draw');
-$('play').onclick=()=>{if(!picked())return;const c=state.you.hand.find(x=>x.uid===selected);if(!c.playable){$('msg').textContent='Il te manque une carte pour poser celle-ci.';return;}
- fly();const uid=selected,targetId=$('target').value;setTimeout(()=>act('game:play',{uid,targetId},c.type==='malus'?'malus':'play'),350);};
-$('discard').onclick=()=>{if(!picked())return;fly();const uid=selected;setTimeout(()=>act('game:discard',{uid},'discard'),350);};
+$('go').onclick=()=>{sfx('join');localStorage.setItem('ves-name',$('name').value);
+ socket.emit('player:join',{code:$('code').value.trim(),name:$('name').value,color,avatar:face},r=>{
+ if(r.error){$('err').textContent=r.error;return;}localStorage.setItem('ves-session',JSON.stringify({code:r.code,playerId:r.playerId,token:r.token}));show(r.playerId);});};
+const close=()=>{selected=null;$('sheet').hidden=true;$('big').classList.remove('fly');};
+const act=(ev,data)=>socket.emit(ev,data||{},r=>{$('msg').textContent=r.error||'';if(!r.error)buzz(40);close();});
+$('draw').onclick=()=>{sfx('draw');act('game:draw');};
+$('take').onclick=()=>{sfx('draw');act('game:draw',{from:'discard'});};
 $('end').onclick=()=>act('game:endTurn');
-function render(){const s=state;if(!s||!s.you)return;const mine=s.phase==='playing'&&s.turnPlayerId===myId;
- const cur=s.players.find(p=>p.id===s.turnPlayerId);
- $('status').textContent=s.phase==='lobby'?'Attends le démarrage sur la TV':s.phase==='finished'?(s.winner?s.winner.name+' gagne la partie !':'Fin de partie'):mine?'À toi de jouer !':'Au tour de '+(cur?cur.name:'');
- $('who').textContent=s.you.name+' : '+s.you.smiles+' sourires';
- if(mine&&!myTurnBefore){sfx('turn');if(navigator.vibrate)navigator.vibrate([80,60,80]);}myTurnBefore=mine;
- $('draw').disabled=!mine||s.drawn;$('play').disabled=$('discard').disabled=!mine||s.acted;$('end').disabled=!mine;
- const sel=s.you.hand.find(c=>c.uid===selected);$('targetWrap').hidden=!(sel&&sel.type==='malus');
- const chosen=$('target').value;$('target').innerHTML=s.players.filter(p=>p.id!==myId).map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');if(chosen)$('target').value=chosen;
- // On ne recrée que ce qui change, pour que seules les nouvelles cartes s'animent.
+$('close').onclick=close;
+function leave(ev,data,sound){$('big').classList.add('fly');sfx(sound);setTimeout(()=>act(ev,data),380);}
+$('play').onclick=()=>{const c=card();if(c)leave('game:play',{uid:c.uid,targetId:$('target').value},c.type==='malus'?'malus':soundOf(c));};
+$('discard').onclick=()=>{const c=card();if(c)leave('game:discard',{uid:c.uid},'discard');};
+const card=()=>state.you.hand.find(x=>x.uid===selected);
+const mine=()=>state.phase==='playing'&&state.turnPlayerId===myId;
+const needsDraw=()=>!state.drawn&&state.deckCount>0;
+const forced=()=>state.mustDiscard>0||(state.acted&&state.you.hand.length>5);
+
+function detail(){const c=card();if(!c){close();return;}const s=state;
+ const mayPlay=mine()&&!needsDraw()&&!s.mustDiscard&&(!s.acted||s.you.extra)&&c.playable;
+ const why=!mine()?'Attends ton tour.':needsDraw()?'Commence par piocher.':s.mustDiscard?'Défausse d’abord '+s.mustDiscard+' carte(s).':s.acted&&!s.you.extra?'Tu as déjà joué : termine ton tour.':c.why;
+ $('info').innerHTML='<p>Condition : <b>'+c.condition+'</b></p><p>Effet : '+c.effect+'</p><p>Extension : '+EXT_NAMES[c.ext]+'</p>'+(mayPlay?'':'<p><b>'+why+'</b></p>');
+ $('play').disabled=!mayPlay;$('discard').disabled=!mine()||(!forced()&&(s.acted||needsDraw()));
+ const aimed=c.type==='malus'&&c.targets&&c.targets.length;$('targetWrap').hidden=!aimed;
+ if(aimed){const chosen=$('target').value;$('target').innerHTML=s.players.filter(p=>c.targets.includes(p.id)).map(p=>'<option value="'+p.id+'">'+p.name+' ('+p.smiles+' sourires)</option>').join('');if(c.targets.includes(chosen))$('target').value=chosen;}
+}
+function open(uid){selected=uid;sfx('draw');$('big').innerHTML=cardFace(card());$('sheet').hidden=false;$('sheet').scrollTop=0;detail();}
+
+function render(){const s=state;if(!s||!s.you)return;const my=mine();
+ const cur=s.players.find(p=>p.id===s.turnPlayerId),me=s.players.find(p=>p.id===myId);
+ $('status').textContent=s.phase==='lobby'?'Attends le démarrage sur la TV':s.phase==='finished'?(s.mode==='coop'?'Partie terminée':s.winner?s.winner.name+' gagne !':'Victoire partagée'):my?'À toi de jouer':'Au tour de '+(cur?cur.name:'');
+ $('who').innerHTML=avatar(me)+s.you.name;$('score').textContent=s.you.smiles;
+ if(my&&!myTurnBefore){sfx('turn');buzz([80,60,80]);}myTurnBefore=my;
+ $('draw').disabled=!my||s.drawn||!s.deckCount;
+ const top=s.discardTop;$('take').disabled=!my||s.drawn||!top||top.type==='malus';$('take').textContent=top?'Prendre : '+top.title:'Défausse vide';
+ $('end').disabled=!my||!s.acted||s.mustDiscard>0||s.you.hand.length>5;
+ if(my&&forced())$('msg').textContent='Défausse '+Math.max(s.mustDiscard,s.you.hand.length-5)+' carte(s).';
+ // On ne recrée que les nouvelles cartes, pour que seules celles-ci s'animent.
  const hand=$('hand'),ids=new Set(s.you.hand.map(c=>c.uid));[...hand.children].forEach(el=>{if(!ids.has(el.dataset.uid))el.remove();});
- s.you.hand.forEach(c=>{let el=hand.querySelector('[data-uid="'+c.uid+'"]');if(!el){el=document.createElement('div');el.dataset.uid=c.uid;el.innerHTML=cardFace(c);el.onclick=()=>{selected=c.uid;sfx('draw');render();};hand.appendChild(el);}
-  el.className='card '+(c.playable?'playable':'')+(c.uid===selected?' sel':'');});}
-socket.on('state',s=>{state=s;const e=s.last;if(e&&e.seq!==seq){seq=e.seq;if(s.you&&e.target===s.you.name){sfx(e.kind==='shield'?'shield':'malus');$('msg').textContent=e.by+' t’envoie « '+e.card.title+' »'+(e.kind==='shield'?' : ton parapluie te protège !':'.');if(navigator.vibrate)navigator.vibrate(300);}
- if(e.kind==='win')sfx('win');}render();});
+ s.you.hand.forEach(c=>{let el=hand.querySelector('[data-uid="'+c.uid+'"]');if(!el){el=document.createElement('div');el.dataset.uid=c.uid;el.innerHTML=cardFace(c)+'<div class="why"></div>';el.onclick=()=>open(c.uid);hand.appendChild(el);}
+  el.className=c.playable?'ok':'no';el.lastChild.textContent=c.playable?'':c.why;});
+ $('mine').innerHTML=me.board.map(c=>c.title+' ('+signed(c.earned)+')'+(c.used?' utilisée':'')).join(' · ')||'Rien de posé pour l’instant.';
+ if(me.malus.length)$('mine').innerHTML+='<br>Coups durs subis : '+me.malus.join(', ');
+ if(selected)detail();}
+socket.on('state',s=>{state=s;const e=s.last;if(e&&e.seq!==seen){seen=e.seq;
+  if(e.targetId===myId&&e.byId!==myId){sfx(e.kind);$('msg').textContent=e.by+' t’envoie « '+e.card.title+' »'+(e.kind==='shield'?' : tu es protégé !':'.');buzz(e.kind==='shield'?60:[200,80,200]);}
+  if(e.kind==='grand'&&e.byId===myId)buzz([40,40,40,40,120]);
+  if(e.kind==='win')sfx('win');}
+ render();});
 </script></body></html>
